@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+const source=await readFile(new URL('../public/client.js',import.meta.url),'utf8');
+for(const name of ['FOREST ENTRY','INDUSTRIAL DEPTHS','ABANDONED MINE','VOLCANIC CHAMBER','LAVA CAVERN'])assert.ok(source.includes(name),'each floor must have a distinct named environment');
+assert.ok(source.includes('const forestFloor=new THREE.Mesh(new THREE.CircleGeometry(82,96)'),'the exterior forest must surround the arena');
+assert.ok(source.includes('const trunks=new THREE.InstancedMesh')&&source.includes('const crowns=new THREE.InstancedMesh'),'the exterior forest must contain instanced tree trunks and crowns');
+assert.ok(source.includes('new THREE.DodecahedronGeometry(.24+Math.random()*.32,1)'),'the forest floor must include varied boulders and roots');
+assert.ok(source.includes('new THREE.BoxGeometry(.62,.82,.16)'),'the industrial floor must include control panels');
+assert.ok(source.includes('new THREE.OctahedronGeometry(.22+Math.random()*.22,1)'),'the mine floor must include ore crystals');
+assert.ok(source.includes('new THREE.CylinderGeometry(.16,.23,.38,8)'),'the volcanic floor must include vent structures');
+assert.ok(source.includes('new THREE.ConeGeometry(.28+Math.random()*.3,1.4+Math.random()*1.5,6)'),'the lava cavern must include hanging stalactites');
+assert.ok(source.includes('group.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}})'),'environment props must participate in lighting and shadows');
+console.log('PASS: five distinct floor themes, exterior forest, per-level structural props, crystals, vents, stalactites, and shadow-enabled environment meshes.');
