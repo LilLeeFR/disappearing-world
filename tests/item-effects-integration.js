@@ -24,6 +24,7 @@ try{
  await prepare(-4);start=await grantAndUse(a,'Freeze Bomb');await bombEvent('Freeze Bomb',start);await wait(()=>player(a,b.name)?.frozenUntil>Date.now());
  await prepare(-4);start=await grantAndUse(a,'Shockwave Bomb');await bombEvent('Shockwave Bomb',start);await wait(()=>player(a,b.name)?.z < -4.5);
  await prepare(-4);await grantAndUse(a,'Smoke Bomb');await wait(()=>latest(a)?.effects.some(e=>e.type==='Smoke Bomb'));
+ await prepare(-4);await grantAndUse(a,'Decoy Bomb');await wait(()=>latest(a)?.effects.some(e=>e.type==='Decoy Bomb'));
  await prepare(-.5);start=await grantAndUse(a,'Trap Bomb');await bombEvent('Explosion Bomb',start);
  await prepare(-4);await grantAndUse(a,'Shield Bomb');await wait(()=>player(a,a.name)?.shieldUntil>Date.now());
  await prepare(-4);await grantAndUse(a,'Teleport Bomb');await wait(()=>Math.hypot(player(a,a.name)?.x||0,player(a,a.name)?.z||0)>.2&&player(a,a.name)?.level===1);
