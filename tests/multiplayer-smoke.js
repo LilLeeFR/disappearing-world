@@ -17,7 +17,7 @@ try{
  if(!countdown.data.players.filter(p=>p.joined).every(p=>p.ready))throw new Error('All ten players were not ready at countdown start');
  await wait(()=>clients[0].messages.some(m=>m.type==='state'&&m.data.phase==='playing'),12000,server.output);
  const before=clients[0].messages.filter(m=>m.type==='state').at(-1).data.players;
- for(const c of clients)c.ws.send(JSON.stringify({type:'input',data:{x:1,z:0,yaw:0,pitch:0}}));
+ for(let tick=0;tick<20;tick++){for(const c of clients)c.ws.send(JSON.stringify({type:'input',data:{x:1,z:0,yaw:0,pitch:0}}));await new Promise(resolve=>setTimeout(resolve,50))}
  await wait(()=>{const latest=clients[0].messages.filter(m=>m.type==='state'&&m.data.phase==='playing').at(-1);return latest&&latest.data.players.some(p=>{const old=before.find(q=>q.id===p.id);return old&&Math.abs(p.x-old.x)>.05})},4000,server.output);
  await stop(server,clients);server=null;clients=[];
 
@@ -27,7 +27,7 @@ try{
  await wait(()=>solo.messages.some(m=>m.type==='event'&&m.data.name==='countdown'&&m.data.solo===true),5000,server.output);
  await wait(()=>solo.messages.some(m=>m.type==='state'&&m.data.phase==='playing'&&m.data.players.filter(p=>p.joined&&p.alive).length===1),12000,server.output);
  const soloBefore=solo.messages.filter(m=>m.type==='state'&&m.data.phase==='playing').at(-1).data.players.find(p=>p.id===solo.messages.find(m=>m.type==='welcome').data.id);
- solo.ws.send(JSON.stringify({type:'input',data:{x:1,z:0,yaw:0,pitch:0}}));
+ for(let tick=0;tick<10;tick++){solo.ws.send(JSON.stringify({type:'input',data:{x:1,z:0,yaw:0,pitch:0}}));await new Promise(resolve=>setTimeout(resolve,50))}
  await wait(()=>{const latest=solo.messages.filter(m=>m.type==='state'&&m.data.phase==='playing').at(-1),me=latest?.data.players.find(p=>p.id===soloBefore.id);return me&&Math.abs(me.x-soloBefore.x)>.05},4000,server.output);
  console.log('PASS: ten simultaneous WebSocket players joined, readied, started a round, and moved; solo player also started and moved in a solo round.');
 }catch(error){console.error(error);process.exitCode=1}
