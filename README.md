@@ -31,7 +31,7 @@ A browser-based first-person multiplayer survival game. Players race across a hu
 - Players fall through destroyed tiles and descend only onto safe, intact tiles on lower floors.
 - The fifth floor overlooks lava; falling into it eliminates the player. Simultaneous final eliminations resolve as a draw.
 - Solo rounds use the same five-floor survival game without fake opponents. Multiplayer rounds require READY participants and a synchronized countdown.
-- Late arrivals spectate until the next round. Spectators can use first-person, third-person, and wide-arena views.
+- Late arrivals and players reconnecting during an active round spectate until the next round. A reconnect receives a new player identity and does not restore the disconnected life or inventory. Spectators can use first-person, third-person, and wide-arena views.
 - Public chat is rate-limited and length-limited.
 - Dash cooldown is server-authoritative and exactly ten seconds.
 
@@ -61,7 +61,7 @@ Run the complete automated suite with:
 npm test
 ~~~
 
-The suite includes JavaScript syntax checks; movement and camera easing; safe spawn/descent; remote interpolation; malformed-message validation; four-second tile timing; server-side wall clamping, dash cooldown, jumping, and falling; ten real WebSocket clients; a thirty-second ten-player 20 Hz input/state soak; public chat validation; all sixteen item effects; solo and multiplayer five-floor progression; draw/winner/disconnect/READY cases; late-join spectator behavior; spectator camera modes; hazard warnings; environment/material checks; inventory scrolling; audio profiles; and item/avatar visual checks.
+The suite includes JavaScript syntax checks; movement and camera easing; safe spawn/descent; remote interpolation; malformed-message validation; four-second tile timing; server-side wall clamping, dash cooldown, jumping, and falling; ten real WebSocket clients; a thirty-second ten-player 20 Hz input/state soak; public chat validation; mid-round reconnect isolation; two-client tile crack/collapse/repair synchronization; all sixteen item effects, including Shockwave Bomb wall clamping; solo and multiplayer five-floor progression; draw/winner/disconnect/READY cases; late-join spectator behavior; spectator camera modes; hazard warnings; environment/material checks; inventory scrolling; audio profiles; and item/avatar visual checks.
 
 The ten-client soak and smoke tests are useful regression checks, not a guarantee of long-duration production capacity.
 
