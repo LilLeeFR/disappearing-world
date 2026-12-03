@@ -12,4 +12,7 @@ assert.ok(source.includes('target.shieldUntil<now&&target.forcefieldUntil<now'),
 assert.ok(source.includes('p.vy=p.gravityUntil>now?11.5:8.5'),'Gravity Bomb must alter jump height as well as fall gravity');
 assert.ok(source.includes('p.inventory.splice(p.inventory.indexOf(item),1)'),'using an item must consume exactly one inventory entry');
 assert.ok(source.includes("p.inventory.push(item)"),'floor rewards must add items without replacing existing inventory');
-console.log('PASS: 16-item catalog, one-use consumption, retained inventory, distinct shield/forcefield defenses, and gravity jump behavior.');
+assert.ok(source.includes("if(round===activeRound&&phase==='playing')explosion(n,x,z,item)"),'delayed bombs must not explode in a later round');
+assert.ok(source.includes('if(round!==activeRound||phase!==\'playing\')return;f.status=\'collapsed\''),'delayed floor collapse must not leak into a later round');
+assert.ok(source.includes("if(round===activeRound&&phase==='playing'){crack(f.level,id,4000);partial=null}"),'delayed random hazards must not leak into a later round');
+console.log('PASS: 16-item catalog, one-use consumption, retained inventory, distinct defenses, gravity jump behavior, and round-safe delayed events.');
