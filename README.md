@@ -1,28 +1,83 @@
 # DISAPPEARING WORLD
 
-A browser-based multiplayer survival game under active development.
+A browser-based first-person multiplayer survival game. Players race across a huge arena of individually damaged floor tiles, use one-use items, descend through five stacked environments, and try to be the last survivor.
 
 ## Stack
+
 - Node.js 20+
 - Express static web server
 - WebSocket multiplayer transport (ws)
 - Three.js browser renderer
-- Render Blueprint deployment from the main branch
+- HTML, CSS, and JavaScript client
+- Render Blueprint deployment from GitHub main
 
 ## Run locally
+
 1. Install Node.js 20 or newer.
 2. Run npm install.
 3. Run npm start.
 4. Open http://localhost:3000.
 
 ## Controls
-- Desktop: WASD, Space, Shift, E, mouse look (click the game to capture the mouse).
-- Touch: left virtual joystick, drag the right side to look, and use the on-screen action buttons.
+
+- Desktop: WASD to move, Space to jump, Shift to dash, E to use the selected item, mouse to look.
+- Touch/iPad: left virtual joystick to move, right-side drag area to look, and on-screen jump, dash, and item-use buttons.
+- Click the game to capture the mouse on desktop.
+
+## Core game
+
+- Five vertically stacked arenas, each using a 60×60 grid (3,600 tile positions and more than 2,000 playable tiles per floor).
+- Every tile has its own server-synchronized state. Player-triggered tiles use a fixed four-second crack/collapse deadline; repeated contact does not reset it.
+- Players fall through destroyed tiles and descend only onto safe, intact tiles on lower floors.
+- The fifth floor overlooks lava; falling into it eliminates the player. Simultaneous final eliminations resolve as a draw.
+- Solo rounds use the same five-floor survival game without fake opponents. Multiplayer rounds require READY participants and a synchronized countdown.
+- Late arrivals spectate until the next round. Spectators can use first-person, third-person, and wide-arena views.
+- Public chat is rate-limited and length-limited.
+- Dash cooldown is server-authoritative and exactly ten seconds.
+
+## Arenas and presentation
+
+1. Forest-edge underground entrance with dusk forest, fog, roots, and boulders.
+2. Deep industrial facility with steel structures, control panels, and machinery.
+3. Abandoned mining cavern with rock formations and crystals.
+4. Volcanic chamber with basalt formations, vents, and lava illumination.
+5. Large final lava cavern.
+
+The renderer uses instanced floor tiles, batched crack geometry, procedural floor textures with bump relief, shadows, fog, and environment props. First-person arms/hands and articulated remote avatars are included. Decoys use animated holographic player avatars; the Forcefield visual matches its server-side protection radius.
+
+## Items and audio
+
+All sixteen item types are one-use and can be carried in unlimited quantities, including duplicates. Inventory is retained between floors, and the inventory panel is scrollable on touch devices without rebuilding every button on each network snapshot.
+
+The server validates item use and synchronizes effects. The automated WebSocket integration test exercises the sixteen effects, including bomb fuses, traps, repairs, safe teleport/grapple, timed status effects, duplicate consumption, and the distinction between personal Shield and area Forcefield protection.
+
+Original synthesized sound effects cover gameplay events. Five procedural ambient profiles are provided for the forest, industrial facility, mine, volcanic chamber, and lava cavern; the AUDIO slider controls both ambience and effects.
+
+## Testing
+
+Run the complete automated suite with:
+
+~~~sh
+npm test
+~~~
+
+The suite includes JavaScript syntax checks; movement and camera easing; safe spawn/descent; remote interpolation; malformed-message validation; four-second tile timing; server-side wall clamping, dash cooldown, jumping, and falling; ten real WebSocket clients; a six-second ten-player 20 Hz input/state soak; public chat validation; all sixteen item effects; solo and multiplayer five-floor progression; draw/winner/disconnect/READY cases; late-join spectator behavior; spectator camera modes; hazard warnings; environment/material checks; inventory scrolling; audio profiles; and item/avatar visual checks.
+
+The ten-client soak and smoke tests are useful regression checks, not a guarantee of long-duration production capacity.
 
 ## Hosting
-render.yaml describes the free Render web service. After the initial Blueprint approval, pushes to main are configured to deploy automatically. Health endpoint: /health.
 
-## Current development status
-The current build includes a first-person Three.js camera with visible animated hands, keyboard/mouse and touch controls, five larger circular floors, an exterior dusk forest, distinct floor palettes, and a 60×60 tile grid per floor with at least 2,000 playable, individually server-synchronized tiles on every arena. It also includes a WebSocket game server, a server-controlled READY countdown that supports solo play, floor timers, player falls and safe descent that skips collapsed floors, chat, spectator targeting, dash cooldown validation, and 16 one-use item types. Original synthesized sound effects cover footsteps, tile cracks/falls, warnings, jumps, dashes, items, explosions, countdowns, and round starts, with an in-game volume slider. Spectators can cycle between first-person, third-person, and wide-arena camera views. The five environments also have additional procedural set dressing: forest roots and boulders, industrial control panels, mine crystals, volcanic vents, and hanging lava-cavern stalactites. Random hazards include advance-marked unstable tiles and server-timed steam vents that slow and launch players caught in the blast.
+render.yaml describes the existing Render web service. Pushes to main are configured to deploy automatically. Health endpoint: /health.
 
-This is still an in-progress build, not the finished specification. The automated build suite now checks natural keyboard/touch movement and camera easing, the four-second tile deadline and non-reset behavior, ten simultaneous WebSocket clients plus solo startup/movement, all sixteen item effects through live WebSocket integration (including fuse timing, traps, repairs, safe teleport/grapple, status effects, and shield/forcefield protection), round-safe delayed events, READY cancellation/restart, late-join spectating, and multiplayer winner determination after disconnects. A five-floor solo progression test is included to verify descent, retained rewards, and fifth-floor lava elimination; per-floor crack rendering is batched to avoid one geometry/draw call per damaged tile, and all floor radii are checked to provide at least 2,000 playable tiles each. Important remaining work includes physical browser testing of movement and tile collisions, broader fall/collapse edge cases, manual playtesting and balance tuning of item combinations and edge cases, full audio and debris polish, more detailed forest/cavern environments, network reconnect edge cases and production scaling. The Render service is currently a single free instance with in-memory state; ten-player capacity has been exercised by a ten-client smoke test but sustained load capacity has not been guaranteed. A successful build/deploy is not proof of iPad/device QA. The current server keeps live round state in memory, so a service restart resets the round. Do not treat a successful deploy or syntax check as proof that every gameplay feature works.
+The current deployment is a single free Render instance with in-memory round state. A service restart resets the live round; there is no durable match-state database or multi-instance coordination.
+
+## Known verification limits
+
+This project remains under active development and should not be described as fully production-ready. The automated suite does not replace:
+
+- Manual browser playtesting of camera feel, tile collision, falling, visual effects, and all item combinations.
+- Physical iPad testing, including touch controls and an attached keyboard case.
+- Long-duration multiplayer load testing beyond the current short ten-client soak.
+- Human art/audio review, balance tuning, and edge-case testing across real devices and browsers.
+
+A passing build or successful Render deployment is not proof that every gameplay feature has been manually verified.
