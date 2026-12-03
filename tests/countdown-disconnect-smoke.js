@@ -14,6 +14,10 @@ try{
  await wait(()=>second.messages.some(m=>m.type==='event'&&m.data.name==='countdown'&&m.data.players===2),5000);
  const late=await connect('CountdownSpectator');
  if(!late.messages.find(m=>m.type==='joined').data.spectator)throw new Error('A countdown-time joiner must spectate the already-started countdown.');
+ const observer=await connect('DisconnectingSpectator'),countBeforeObserverLeaves=second.messages.filter(m=>m.type==='event'&&m.data.name==='countdown').length;
+ observer.ws.close();await new Promise(resolve=>setTimeout(resolve,220));
+ const countAfterObserverLeaves=second.messages.filter(m=>m.type==='event'&&m.data.name==='countdown').length;
+ if(countAfterObserverLeaves!==countBeforeObserverLeaves)throw new Error('A spectator disconnect must not restart the active countdown.');
  const oldCountdown=second.messages.filter(m=>m.type==='event'&&m.data.name==='countdown').at(-1).data;
  first.ws.close();
  await wait(()=>second.messages.some(m=>m.type==='event'&&m.data.name==='countdown'&&m.data.solo===true&&m.data.endsAt>oldCountdown.endsAt),5000);
