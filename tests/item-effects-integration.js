@@ -21,22 +21,22 @@ try{
  send(a,'ready',{ready:true});send(b,'ready',{ready:true});
  await wait(()=>latest(a)?.phase==='playing'&&latest(a).players.filter(p=>p.alive).length===2,13000);
 
- await prepare();let start=await grantAndUse(a,'Explosion Bomb');await bombEvent('Explosion Bomb',start);await wait(()=>a.messages.slice(start).some(m=>m.type==='event'&&m.data.name==='cell-cracking'&&m.data.level===1&&![1830,1590].includes(m.data.id)));
- await prepare();start=await grantAndUse(a,'Freeze Bomb');await bombEvent('Freeze Bomb',start);await wait(()=>future(player(a,b.name)?.frozenUntil));
- await prepare();start=await grantAndUse(a,'Shockwave Bomb');await bombEvent('Shockwave Bomb',start);await wait(()=>player(a,b.name)?.z < -4.5);
- await prepare();await grantAndUse(a,'Smoke Bomb');await wait(()=>latest(a)?.effects.some(e=>e.type==='Smoke Bomb'));
- await prepare();await grantAndUse(a,'Trap Bomb');await wait(()=>latest(a)?.effects.some(e=>e.type==='Trap Bomb'));const trapStart=a.messages.length;await place(b,0,-.5);await wait(()=>a.messages.slice(trapStart).some(m=>m.type==='event'&&m.data.name==='bomb-explosion'&&m.data.item==='Explosion Bomb'));
- await prepare();await grantAndUse(a,'Shield Bomb');await wait(()=>future(player(a,a.name)?.shieldUntil));
- await prepare();await grantAndUse(a,'Teleport Bomb');await wait(()=>Math.hypot(player(a,a.name)?.x||0,player(a,a.name)?.z||0)>1);
- await prepare();await grantAndUse(a,'Grapple Bomb');await wait(()=>player(a,a.name)?.z < -6&&player(a,a.name)?.level===1);
- await prepare();await grantAndUse(a,'Decoy Bomb');await wait(()=>latest(a)?.effects.some(e=>e.type==='Decoy Bomb'&&e.owner===a.messages.find(m=>m.type==='welcome').data.id));
- await prepare();const collapseStart=a.messages.length;send(a,'test-collapse-cell',{level:1,id:1830});await wait(()=>a.messages.slice(collapseStart).some(m=>m.type==='test-cell-collapsed'));start=await grantAndUse(a,'Repair Bomb');await wait(()=>a.messages.slice(start).some(m=>m.type==='event'&&m.data.name==='cell-repaired'&&m.data.id===1830));
- await prepare();await grantAndUse(a,'Gravity Bomb');await wait(()=>future(player(a,b.name)?.gravityUntil));
- await prepare();await grantAndUse(a,'Magnet Bomb');await wait(()=>player(a,b.name)?.z > -2);
- await prepare();await grantAndUse(a,'Speed Bomb');await wait(()=>future(player(a,a.name)?.speedUntil));
- await prepare();await grantAndUse(a,'Flash Bomb');await wait(()=>future(player(a,b.name)?.blindUntil));
- await prepare();await grantAndUse(a,'Slow Bomb');await wait(()=>future(player(a,b.name)?.slowUntil));
- await prepare();await grantAndUse(a,'Forcefield Bomb');await wait(()=>latest(a)?.effects.some(e=>e.type==='Forcefield Bomb'&&e.owner===a.messages.find(m=>m.type==='welcome').data.id));
+ await prepare();let start=await grantAndUse(a,'Explosion Bomb');await bombEvent('Explosion Bomb',start);await wait(()=>a.messages.slice(start).some(m=>m.type==='event'&&m.data.name==='cell-cracking'&&m.data.level===1&&![1830,1590].includes(m.data.id)));console.log('PASS item: Explosion Bomb');
+ await prepare();start=await grantAndUse(a,'Freeze Bomb');await bombEvent('Freeze Bomb',start);await wait(()=>future(player(a,b.name)?.frozenUntil));console.log('PASS item: Freeze Bomb');
+ await prepare();start=await grantAndUse(a,'Shockwave Bomb');await bombEvent('Shockwave Bomb',start);await wait(()=>player(a,b.name)?.z < -4.5);console.log('PASS item: Shockwave Bomb');
+ await prepare();await grantAndUse(a,'Smoke Bomb');await wait(()=>latest(a)?.effects.some(e=>e.type==='Smoke Bomb'));console.log('PASS item: Smoke Bomb');
+ await prepare();await grantAndUse(a,'Trap Bomb');await wait(()=>latest(a)?.effects.some(e=>e.type==='Trap Bomb'));const trapStart=a.messages.length;await place(b,0,-.5);await wait(()=>a.messages.slice(trapStart).some(m=>m.type==='event'&&m.data.name==='bomb-explosion'&&m.data.item==='Explosion Bomb'));console.log('PASS item: Trap Bomb');
+ await prepare();await grantAndUse(a,'Shield Bomb');await wait(()=>future(player(a,a.name)?.shieldUntil));console.log('PASS item: Shield Bomb');
+ await prepare();await grantAndUse(a,'Teleport Bomb');await wait(()=>Math.hypot(player(a,a.name)?.x||0,player(a,a.name)?.z||0)>1);console.log('PASS item: Teleport Bomb');
+ await prepare();await grantAndUse(a,'Grapple Bomb');await wait(()=>player(a,a.name)?.z < -6&&player(a,a.name)?.level===1);console.log('PASS item: Grapple Bomb');
+ await prepare();await grantAndUse(a,'Decoy Bomb');await wait(()=>latest(a)?.effects.some(e=>e.type==='Decoy Bomb'&&e.owner===a.messages.find(m=>m.type==='welcome').data.id));console.log('PASS item: Decoy Bomb');
+ await prepare();const collapseStart=a.messages.length;send(a,'test-collapse-cell',{level:1,id:1830});await wait(()=>a.messages.slice(collapseStart).some(m=>m.type==='test-cell-collapsed'));start=await grantAndUse(a,'Repair Bomb');await wait(()=>a.messages.slice(start).some(m=>m.type==='event'&&m.data.name==='cell-repaired'&&m.data.id===1830));console.log('PASS item: Repair Bomb');
+ await prepare();await grantAndUse(a,'Gravity Bomb');await wait(()=>future(player(a,b.name)?.gravityUntil));console.log('PASS item: Gravity Bomb');
+ await prepare();await grantAndUse(a,'Magnet Bomb');await wait(()=>player(a,b.name)?.z > -2);console.log('PASS item: Magnet Bomb');
+ await prepare();await grantAndUse(a,'Speed Bomb');await wait(()=>future(player(a,a.name)?.speedUntil));console.log('PASS item: Speed Bomb');
+ await prepare();await grantAndUse(a,'Flash Bomb');await wait(()=>future(player(a,b.name)?.blindUntil));console.log('PASS item: Flash Bomb');
+ await prepare();await grantAndUse(a,'Slow Bomb');await wait(()=>future(player(a,b.name)?.slowUntil));console.log('PASS item: Slow Bomb');
+ await prepare();await grantAndUse(a,'Forcefield Bomb');await wait(()=>latest(a)?.effects.some(e=>e.type==='Forcefield Bomb'&&e.owner===a.messages.find(m=>m.type==='welcome').data.id));console.log('PASS item: Forcefield Bomb');
 
  await prepare();const duplicateStart=a.messages.length;send(a,'test-grant-item',{item:'Shield Bomb'});send(a,'test-grant-item',{item:'Shield Bomb'});await wait(()=>a.messages.slice(duplicateStart).filter(m=>m.type==='test-item-granted'&&m.data.item==='Shield Bomb').length===2);await wait(()=>player(a,a.name)?.inventory.length===2);const oneUseStart=a.messages.length;send(a,'use-item');await wait(()=>a.messages.slice(oneUseStart).some(m=>m.type==='event'&&m.data.name==='item-used'&&m.data.item==='Shield Bomb'));await wait(()=>player(a,a.name)?.inventory.length===1);await place(b,0,3,0);start=await grantAndUse(b,'Freeze Bomb');await bombEvent('Freeze Bomb',start);await wait(()=>player(a,a.name)?.frozenUntil===0&&future(player(a,b.name)?.frozenUntil));
  await prepare();await grantAndUse(a,'Forcefield Bomb');await place(b,0,5.5,0);start=await grantAndUse(b,'Freeze Bomb');await bombEvent('Freeze Bomb',start);await wait(()=>player(a,a.name)?.frozenUntil===0&&future(player(a,b.name)?.frozenUntil));
