@@ -10,8 +10,8 @@ assert.ok(source.includes("else if(item==='Forcefield Bomb'){effects.push({id:ra
 assert.ok(source.includes("const fieldProtects=(p,n,now)=>effects.some(e=>e.type==='Forcefield Bomb'"),'Forcefield Bomb must protect players inside its radius');
 assert.ok(source.includes("const protectedFromItems=(p,n,now)=>p.shieldUntil>now"),'personal Shield Bomb protection must remain distinct from the area forcefield');
 assert.ok(source.includes("if(p.grounded&&p.y<=.08&&f.cells[id]?.status==='intact')crack(p.level,id)"),'tiles must activate only from grounded contact, not while jumping or falling');
-assert.ok(source.includes('p.shieldUntil<now&&p.forcefieldUntil<now'),'both defenses must prevent bomb effects');
-assert.ok(source.includes('target.shieldUntil<now&&target.forcefieldUntil<now'),'both defenses must prevent gravity, magnet, flash and slow effects');
+assert.ok(source.includes('!protectedFromItems(p,n,now)'),'personal shields and area forcefields must block bomb effects');
+assert.ok(source.includes('!protectedFromItems(target,n,now)'),'personal shields and area forcefields must block hostile status effects');
 assert.ok(source.includes('p.vy=p.gravityUntil>now?11.5:8.5'),'Gravity Bomb must alter jump height as well as fall gravity');
 assert.ok(source.includes('p.inventory.splice(p.inventory.indexOf(item),1)'),'using an item must consume exactly one inventory entry');
 assert.ok(source.includes("p.inventory.push(item)"),'floor rewards must add items without replacing existing inventory');
