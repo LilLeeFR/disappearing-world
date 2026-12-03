@@ -44,5 +44,6 @@ assert.equal(isSafeLanding({...landing,x:-31}),false,'grapples must not land out
 const server=await readFile(new URL('../server.js',import.meta.url),'utf8');
 assert.ok(server.includes('function descend(p,fromLevel){const destination=findNextSafeSpawn'),'the server must use safe multi-floor descent');
 assert.ok(server.includes('descend(p,f.level)'),'floor collapse must use the shared safe descent routine');
+assert.ok(server.includes('const max=RADII[p.level-1]-1.3,d=Math.hypot(p.x,p.z);if(d>max){p.x*=max/d;p.z*=max/d;p.vx=p.vz=0}'),'server movement must clamp players inside the arena wall without adding knockback jitter');
 assert.ok(server.includes('else descend(p,p.level)'),'falling through a hole must skip already-collapsed floors');
 console.log('PASS: safe spawn and descent skip collapsed floors and only land on intact tiles within arena boundaries.');
