@@ -4,3 +4,5 @@
 #flash-overlay,#smoke-overlay{position:fixed;inset:0;z-index:8;pointer-events:none;opacity:0;transition:opacity .12s}#flash-overlay{background:#fff}#flash-overlay.active{opacity:.96}#smoke-overlay{background:radial-gradient(ellipse at center,#7d858cdd,#252d35f5);backdrop-filter:blur(7px)}#smoke-overlay.active{opacity:.82}
 
 #audio-control{display:flex;align-items:center;gap:7px;pointer-events:auto;color:#d7dde1;font-size:9px;letter-spacing:.16em}#volume{width:76px;accent-color:#e6ad69;cursor:pointer}@media(max-width:700px),(pointer:coarse){#audio-control{position:absolute;right:12px;top:57px}#volume{width:64px}}
+
+#spectator-view{padding:7px 9px;font-size:9px;white-space:nowrap}
