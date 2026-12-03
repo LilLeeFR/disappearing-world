@@ -8,5 +8,6 @@ assert.ok(client.includes('const scrollTop=container.scrollTop')&&client.include
 assert.ok(css.includes('max-height:min(48vh,380px)'),'inventory panel must stay within the viewport');
 assert.ok(css.includes('max-height:min(38vh,300px)')&&css.includes('overflow-y:auto'),'unlimited inventory must be vertically scrollable');
 assert.ok(css.includes('touch-action:pan-y'),'iPad users must be able to scroll the inventory with touch');
+assert.ok(css.includes('#mobile-controls button{touch-action:none}'),'mobile jump/dash/item buttons must not trigger page-pan gestures');
 assert.ok(css.includes('background:#111820;touch-action:pan-y')&&css.includes('z-index:0;touch-action:none'),'scroll gestures must be allowed in the inventory while remaining disabled on the game canvas');
 console.log('PASS: inventory list updates are cached, scroll position is preserved, and large duplicate inventories remain touch-scrollable.');
