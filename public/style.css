@@ -6,3 +6,5 @@
 #audio-control{display:flex;align-items:center;gap:7px;pointer-events:auto;color:#d7dde1;font-size:9px;letter-spacing:.16em}#volume{width:76px;accent-color:#e6ad69;cursor:pointer}@media(max-width:700px),(pointer:coarse){#audio-control{position:absolute;right:12px;top:57px}#volume{width:64px}}
 
 #spectator-view{padding:7px 9px;font-size:9px;white-space:nowrap}
+
+#elimination-feed{position:fixed;z-index:7;top:112px;right:16px;width:min(260px,48vw);display:grid;gap:6px;pointer-events:none}#elimination-feed div{padding:8px 10px;background:#101820c9;border-left:2px solid #bd7055;color:#e6e3df;font-size:10px;letter-spacing:.06em;animation:feed-in .2s ease-out}@keyframes feed-in{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:translateX(0)}}
