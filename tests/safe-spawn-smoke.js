@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
 import {findSafeSpawn,findNextSafeSpawn,isSafeLanding} from '../lib/arena.js';
 
 const radius=30,cells=Array.from({length:3600},(_,id)=>({id,status:'collapsed'}));
@@ -40,4 +41,8 @@ intactFloor[30*60+30].status='intact';
 assert.equal(isSafeLanding({...landing,floorStatus:'collapsing'}),false,'grapples must not land on a collapsing floor');
 assert.equal(isSafeLanding({...landing,x:40}),false,'grapples must not land beyond the safe arena boundary');
 assert.equal(isSafeLanding({...landing,x:-31}),false,'grapples must not land outside the tile grid');
-console.log('PASS: safe spawn selection only returns intact tiles within the arena boundary and fails closed when no safe destination exists.');
+const server=await readFile(new URL('../server.js',import.meta.url),'utf8');
+assert.ok(server.includes('function descend(p,fromLevel){const destination=findNextSafeSpawn'),'the server must use safe multi-floor descent');
+assert.ok(server.includes('descend(p,f.level)'),'floor collapse must use the shared safe descent routine');
+assert.ok(server.includes('else descend(p,p.level)'),'falling through a hole must skip already-collapsed floors');
+console.log('PASS: safe spawn and descent skip collapsed floors and only land on intact tiles within arena boundaries.');
