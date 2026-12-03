@@ -36,4 +36,9 @@ assert.ok(source.includes("if(round===activeRound&&phase==='playing'){crack(f.le
 const client=await readFile(new URL('../public/client.js',import.meta.url),'utf8');
 assert.ok(client.includes("model.visible=e.type!=='Trap Bomb'||e.owner===local.id"),'trap bombs must be concealed from opponents');
 assert.ok(client.includes('e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement'),'typing in chat must not trigger movement controls');
+assert.ok(client.includes("$('smoke-overlay').classList.toggle('active',!!me&&(state.effects||[]).some(e=>e.type==='Smoke Bomb'"),'Smoke Bomb must actively obscure the local camera when the player is inside its cloud');
+assert.ok(client.includes("$('flash-overlay').classList.toggle('active',!!me&&me.blindUntil>Date.now())"),'Flash Bomb must actively blind affected players');
+const style=await readFile(new URL('../public/style.css',import.meta.url),'utf8');
+assert.ok(style.includes('#smoke-overlay.active{opacity:.82}')&&style.includes('backdrop-filter:blur(7px)'),'Smoke Bomb must apply a visible screen-wide blur/obscuration');
+assert.ok(style.includes('#flash-overlay.active{opacity:.96}'),'Flash Bomb must apply a strong white flash overlay');
 console.log('PASS: 16-item catalog, one-use consumption, retained inventory, distinct shield/area-forcefield behavior, grounded tile activation, concealed traps, chat keyboard isolation, and round-safe delayed events.');
