@@ -143,7 +143,8 @@ function effectModel(type){
  else {add(new THREE.SphereGeometry(.25,12,10),metal)}
  return root;
 }
-function decoyAvatar(e){const model=avatar({id:e.id,name:e.name||'Decoy'},false),hologram=new THREE.MeshBasicMaterial({color:0x9de6ef,transparent:true,opacity:.48,wireframe:true,depthWrite:false});model.traverse(o=>{if(o.isMesh){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material?.dispose();o.material=hologram.clone();o.castShadow=false;o.receiveShadow=false}else if(o.isSprite)o.material.opacity=.58});hologram.dispose();model.scale.setScalar(.92);return model}\nfunction effects(list){
+function decoyAvatar(e){const model=avatar({id:e.id,name:e.name||'Decoy'},false),hologram=new THREE.MeshBasicMaterial({color:0x9de6ef,transparent:true,opacity:.48,wireframe:true,depthWrite:false});model.traverse(o=>{if(o.isMesh){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material?.dispose();o.material=hologram.clone();o.castShadow=false;o.receiveShadow=false}else if(o.isSprite)o.material.opacity=.58});hologram.dispose();model.scale.setScalar(.92);return model}
+function effects(list){
  const live=new Set();
  for(const e of list){
   live.add(e.id);if(effectMeshes.has(e.id))continue;
