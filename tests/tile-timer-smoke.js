@@ -20,6 +20,9 @@ try{
  const crack=await wait(()=>messages.find(x=>x.message.type==='event'&&x.message.data.name==='cell-cracking'),5000);
  const id=crack.message.data.id,level=crack.message.data.level,started=crack.receivedAt,deadline=crack.message.data.collapseAt;
  if(!deadline||Math.abs((deadline-started)-4000)>100)throw new Error('Tile collapse deadline is not four seconds after activation.');
+ for(let i=0;i<10;i++){ws.send(JSON.stringify({type:'input',data:{x:0,z:0,yaw:0,pitch:0}}));await new Promise(resolve=>setTimeout(resolve,180))}
+ const repeated=messages.filter(x=>x.message.type==='event'&&x.message.data.name==='cell-cracking'&&x.message.data.id===id&&x.message.data.level===level);
+ if(repeated.length!==1)throw new Error('Repeated contact restarted or duplicated the tile crack event.');
  const collapse=await wait(()=>messages.find(x=>x.message.type==='event'&&x.message.data.name==='cell-collapsed'&&x.message.data.id===id&&x.message.data.level===level),5500);
  const elapsed=collapse.receivedAt-started;
  if(elapsed<3900||elapsed>4250)throw new Error('Tile collapsed outside the four-second window: '+elapsed+'ms');
