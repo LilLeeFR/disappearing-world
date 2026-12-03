@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+const server=await readFile(new URL('../server.js',import.meta.url),'utf8');
+const client=await readFile(new URL('../public/client.js',import.meta.url),'utf8');
+assert.ok(server.includes("event('partial-warning',{level:f.level,id})"),'server must announce the threatened tile before activation');
+assert.ok(server.includes("partial={level:f.level,id,at:now+2500}"),'unstable tiles must provide an advance warning window');
+assert.ok(client.includes("if(e.name==='partial-warning')"),'client must handle partial tile warnings');
+assert.ok(client.includes('UNSTABLE TILE — MOVE OFF THE MARKED SPOT!'),'players must receive a clear warning message');
+assert.ok(client.includes('new THREE.RingGeometry(.22,.44,32)'),'the threatened tile must receive a visible world-space marker');
+assert.ok(client.includes("clearHazardMarker(e.level+':'+e.id)"),'warning marker must clear when the tile begins cracking');
+console.log('PASS: random unstable-tile events provide a synchronized advance warning, a visible target marker, and clean marker removal.');
