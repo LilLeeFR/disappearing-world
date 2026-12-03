@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+const server=await readFile(new URL('../server.js',import.meta.url),'utf8');
+const client=await readFile(new URL('../public/client.js',import.meta.url),'utf8');
+const serverMatch=server.match(/RADII=\[([^\]]+)\]/);
+const clientMatch=client.match(/radii=\[([^\]]+)\]/);
+assert.ok(serverMatch&&clientMatch,'server and client floor radii must be declared');
+const serverRadii=serverMatch[1].split(',').map(Number),clientRadii=clientMatch[1].split(',').map(Number);
+assert.deepEqual(serverRadii,clientRadii,'server collision bounds and client arena bounds must match');
+assert.equal(serverRadii.length,5,'the game must define five arena radii');
+assert.equal(serverRadii[4],30,'the final lava cavern must use the full 60-by-60 tile-grid radius');
+assert.ok(client.includes('new THREE.CylinderGeometry(32,33,.8,96)'),'the final lava basin must extend beyond the expanded final arena');
+assert.ok(client.includes('new THREE.PointLight(0xff3d08,180,75)'),'the expanded lava basin must have a proportionate light range');
+console.log('PASS: all five server/client arena bounds match, and the final lava cavern spans the full arena radius.');
