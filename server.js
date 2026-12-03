@@ -2,7 +2,7 @@ import express from 'express';
 import http from 'node:http';
 import {WebSocketServer} from 'ws';
 import {randomUUID} from 'node:crypto';
-import {findSafeSpawn} from './lib/arena.js';
+import {findSafeSpawn,isSafeLanding} from './lib/arena.js';
 
 const app=express(),server=http.createServer(app),wss=new WebSocketServer({server,path:'/multiplayer'});
 const PORT=process.env.PORT||3000,TIMES=[150,120,90,60,30],RADII=[30,25,20,15,30];
@@ -32,7 +32,7 @@ function useItem(p){const item=p.inventory[p.selected]||p.inventory[0];if(!item)
 else if(item==='Teleport Bomb'){const s=safe(n);if(!s)return;p.x=s.x;p.z=s.z}
 else if(item==='Trap Bomb')effects.push({id:randomUUID(),type:item,x:p.x,z:p.z,level:n,owner:p.id,until:now+30000});
 else if(item==='Smoke Bomb')effects.push({id:randomUUID(),type:item,x:p.x,z:p.z,level:n,until:now+6500});
-else if(item==='Grapple Bomb'){let tx=p.x-Math.sin(p.yaw)*8,tz=p.z-Math.cos(p.yaw)*8;const max=RADII[n-1]-2,d=Math.hypot(tx,tz);if(d>max){tx*=max/d;tz*=max/d}if(hole(n,tx,tz)){const s=safe(n);if(!s)return;tx=s.x;tz=s.z}p.x=tx;p.z=tz;effects.push({id:randomUUID(),type:item,x:tx,z:tz,level:n,until:now+1200})}
+else if(item==='Grapple Bomb'){let tx=p.x-Math.sin(p.yaw)*8,tz=p.z-Math.cos(p.yaw)*8;const max=RADII[n-1]-2,d=Math.hypot(tx,tz);if(d>max){tx*=max/d;tz*=max/d}if(!isSafeLanding({x:tx,z:tz,cells:floor(n).cells,radius:RADII[n-1],floorStatus:floor(n).status})){const s=safe(n);if(!s)return;tx=s.x;tz=s.z}p.x=tx;p.z=tz;effects.push({id:randomUUID(),type:item,x:tx,z:tz,level:n,until:now+1200})}
 else if(item==='Decoy Bomb')effects.push({id:randomUUID(),type:item,x:p.x,z:p.z,level:n,owner:p.id,name:p.name,until:now+7000});
 else if(item==='Repair Bomb'){for(let id=0;id<3600;id++){const q=cellCenter(id),c=floor(n).cells[id];if(c?.status==='collapsed'&&Math.hypot(q.x-p.x,q.z-p.z)<4.5&&Math.hypot(q.x,q.z)<RADII[n-1]-.12){c.status='repairing';c.warningAt=now+6500;event('cell-repaired',{level:n,id})}}}
 else if(item==='Gravity Bomb'){for(const target of alive(n))if(!protectedFromItems(target,n,now)&&Math.hypot(target.x-p.x,target.z-p.z)<8)target.gravityUntil=now+5000;effects.push({id:randomUUID(),type:item,x:p.x,z:p.z,level:n,until:now+5000})}
