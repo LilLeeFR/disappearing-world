@@ -7,23 +7,23 @@ const app=express(),server=http.createServer(app),wss=new WebSocketServer({serve
 const PORT=process.env.PORT||3000,TIMES=[150,120,90,60,30],RADII=[30,25,20,15,10];
 const ITEM=['Explosion Bomb','Freeze Bomb','Shockwave Bomb','Smoke Bomb','Trap Bomb','Shield Bomb','Teleport Bomb','Grapple Bomb','Decoy Bomb','Repair Bomb','Gravity Bomb','Magnet Bomb','Speed Bomb','Flash Bomb','Slow Bomb','Forcefield Bomb'];
 const players=new Map(),chat=[];let participants=new Set(),round=1,phase='waiting',endsAt=0,last=Date.now(),nextPartial=Date.now()+30000,partial=null;
-const floors=TIMES.map((seconds,i)=>({level:i+1,seconds,startedAt:0,collapseAt:0,status:'intact',rewarded:false,cells:Array.from({length:1600},(_,id)=>({id,status:'intact',warningAt:0}))})),effects=[];
+const floors=TIMES.map((seconds,i)=>({level:i+1,seconds,startedAt:0,collapseAt:0,status:'intact',rewarded:false,cells:Array.from({length:3600},(_,id)=>({id,status:'intact',warningAt:0}))})),effects=[];
 app.use(express.static('public'));app.get('/health',(_,r)=>r.json({ok:true,players:players.size,phase,round}));
 const send=(p,type,data)=>{if(p.ws.readyState===1)p.ws.send(JSON.stringify({type,data}))};
 const broadcast=(type,data)=>players.forEach(p=>send(p,type,data));
 const clean=p=>{const {ws,...v}=p;return v},alive=level=>[...players.values()].filter(p=>p.alive&&(!level||p.level===level));
-const floor=n=>floors[n-1],TILE=1.5,GRID=40,ORIGIN=-30,cell=(x,z)=>{const gx=Math.floor((x-ORIGIN)/TILE),gz=Math.floor((z-ORIGIN)/TILE);return gx<0||gz<0||gx>=GRID||gz>=GRID?-1:gz*GRID+gx},cellCenter=id=>({x:ORIGIN+(id%GRID+.5)*TILE,z:ORIGIN+(Math.floor(id/GRID)+.5)*TILE});
+const floor=n=>floors[n-1],TILE=1.0,GRID=60,ORIGIN=-30,cell=(x,z)=>{const gx=Math.floor((x-ORIGIN)/TILE),gz=Math.floor((z-ORIGIN)/TILE);return gx<0||gz<0||gx>=GRID||gz>=GRID?-1:gz*GRID+gx},cellCenter=id=>({x:ORIGIN+(id%GRID+.5)*TILE,z:ORIGIN+(Math.floor(id/GRID)+.5)*TILE});
 const hole=(n,x,z)=>{const id=cell(x,z);return floor(n).status==='collapsed'||id<0||Math.hypot(x,z)>RADII[n-1]-.1||floor(n).cells[id]?.status==='collapsed'};
 const event=(name,data={})=>broadcast('event',{name,...data});
 function startFloor(n){const f=floor(n);if(!f.startedAt){f.startedAt=Date.now();f.collapseAt=f.startedAt+f.seconds*1000;event('floor-start',{level:n})}}
 function safe(n){for(let i=0;i<60;i++){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*(RADII[n-1]-2),x=Math.cos(a)*r,z=Math.sin(a)*r;if(!hole(n,x,z))return{x,z}}return{x:0,z:0}}
-function randomTile(n){for(let i=0;i<100;i++){const id=Math.floor(Math.random()*1600),q=cellCenter(id);if(Math.hypot(q.x,q.z)<RADII[n-1]-.12)return id}return 0}
+function randomTile(n){for(let i=0;i<100;i++){const id=Math.floor(Math.random()*3600),q=cellCenter(id);if(Math.hypot(q.x,q.z)<RADII[n-1]-.12)return id}return 0}
 function crack(n,id,delay=1000){const c=floor(n).cells[id],q=cellCenter(id);if(!c||c.status!=='intact'||Math.hypot(q.x,q.z)>RADII[n-1]-.12)return;c.status='cracking';c.warningAt=Date.now()+delay;event('cell-cracking',{level:n,id})}
 function reset(){for(const f of floors){f.startedAt=f.collapseAt=0;f.status='intact';f.rewarded=false;for(const c of f.cells){c.status='intact';c.warningAt=0}}effects.length=0;partial=null;nextPartial=Date.now()+30000+Math.random()*25000}
 function begin(){const joined=[...players.values()].filter(p=>p.joined);if(!joined.length||joined.some(p=>!p.ready)){phase='waiting';return}phase='countdown';endsAt=Date.now()+10000;participants=new Set(joined.map(p=>p.id));reset();for(const p of players.values()){if(participants.has(p.id))Object.assign(p,{alive:false,spectator:false,level:1,x:(Math.random()-.5)*8,z:(Math.random()-.5)*8,y:0,vy:0,grounded:true,vx:0,vz:0,inventory:[],selected:0,frozenUntil:0,shieldUntil:0,dashReadyAt:0,speedUntil:0,slowUntil:0,gravityUntil:0,blindUntil:0,forcefieldUntil:0,reason:null});else Object.assign(p,{alive:false,spectator:true})}event('countdown',{endsAt,players:participants.size,solo:participants.size===1})}
 function eliminate(p,reason){if(!p.alive)return;p.alive=false;p.spectator=true;p.reason=reason;p.vx=p.vz=0;event('elimination',{playerId:p.id,reason})}
 function explosion(n,x,z,type){const now=Date.now();for(const p of alive(n)){const d=Math.hypot(p.x-x,p.z-z);if(d<6&&p.shieldUntil<now){if(type==='Freeze Bomb')p.frozenUntil=now+3000;if(type==='Shockwave Bomb'){const dx=p.x-x,dz=p.z-z,l=Math.max(.1,Math.hypot(dx,dz));p.x+=dx/l*3;p.z+=dz/l*3;const max=RADII[n-1]-1.4,dist=Math.hypot(p.x,p.z);if(dist>max){p.x*=max/dist;p.z*=max/dist}}}}
-if(type==='Explosion Bomb')for(let id=0;id<1600;id++){const q=cellCenter(id);if(Math.hypot(q.x-x,q.z-z)<6&&Math.hypot(q.x,q.z)<RADII[n-1]-.1)crack(n,id,250)}
+if(type==='Explosion Bomb')for(let id=0;id<3600;id++){const q=cellCenter(id);if(Math.hypot(q.x-x,q.z-z)<6&&Math.hypot(q.x,q.z)<RADII[n-1]-.1)crack(n,id,250)}
 effects.push({id:randomUUID(),type,x,z,level:n,until:now+3500});event('bomb-explosion',{level:n,x,z,item:type})}
 function useItem(p){const item=p.inventory[p.selected]||p.inventory[0];if(!item)return;const n=p.level,now=Date.now();if(item==='Shield Bomb'||item==='Forcefield Bomb'){p.shieldUntil=now+5000;p.forcefieldUntil=now+5000;effects.push({id:randomUUID(),type:item,x:p.x,z:p.z,level:n,until:now+5000})}
 else if(item==='Teleport Bomb'){const s=safe(n);p.x=s.x;p.z=s.z}
@@ -31,7 +31,7 @@ else if(item==='Trap Bomb')effects.push({id:randomUUID(),type:item,x:p.x,z:p.z,l
 else if(item==='Smoke Bomb')effects.push({id:randomUUID(),type:item,x:p.x,z:p.z,level:n,until:now+6500});
 else if(item==='Grapple Bomb'){let tx=p.x-Math.sin(p.yaw)*8,tz=p.z-Math.cos(p.yaw)*8;const max=RADII[n-1]-2,d=Math.hypot(tx,tz);if(d>max){tx*=max/d;tz*=max/d}if(hole(n,tx,tz)){const s=safe(n);tx=s.x;tz=s.z}p.x=tx;p.z=tz;effects.push({id:randomUUID(),type:item,x:tx,z:tz,level:n,until:now+1200})}
 else if(item==='Decoy Bomb')effects.push({id:randomUUID(),type:item,x:p.x,z:p.z,level:n,owner:p.id,name:p.name,until:now+7000});
-else if(item==='Repair Bomb'){for(let id=0;id<1600;id++){const q=cellCenter(id),c=floor(n).cells[id];if(c?.status==='collapsed'&&Math.hypot(q.x-p.x,q.z-p.z)<4.5&&Math.hypot(q.x,q.z)<RADII[n-1]-.12){c.status='repairing';c.warningAt=now+6500;event('cell-repaired',{level:n,id})}}}
+else if(item==='Repair Bomb'){for(let id=0;id<3600;id++){const q=cellCenter(id),c=floor(n).cells[id];if(c?.status==='collapsed'&&Math.hypot(q.x-p.x,q.z-p.z)<4.5&&Math.hypot(q.x,q.z)<RADII[n-1]-.12){c.status='repairing';c.warningAt=now+6500;event('cell-repaired',{level:n,id})}}}
 else if(item==='Gravity Bomb'){for(const target of alive(n))if(Math.hypot(target.x-p.x,target.z-p.z)<8)target.gravityUntil=now+5000;effects.push({id:randomUUID(),type:item,x:p.x,z:p.z,level:n,until:now+5000})}
 else if(item==='Magnet Bomb'){for(const target of alive(n)){const dx=p.x-target.x,dz=p.z-target.z,d=Math.hypot(dx,dz);if(target.id!==p.id&&d<9&&d>.1){target.x+=dx/d*3;target.z+=dz/d*3;const edge=RADII[n-1]-1.4,dist=Math.hypot(target.x,target.z);if(dist>edge){target.x*=edge/dist;target.z*=edge/dist}}}effects.push({id:randomUUID(),type:item,x:p.x,z:p.z,level:n,until:now+1800})}
 else if(item==='Speed Bomb'){p.speedUntil=now+5500;effects.push({id:randomUUID(),type:item,x:p.x,z:p.z,level:n,until:now+5500})}
