@@ -8,6 +8,7 @@ assert.ok(source.includes('new THREE.DodecahedronGeometry(.24+Math.random()*.32,
 assert.ok(source.includes('new THREE.BoxGeometry(.62,.82,.16)'),'the industrial floor must include control panels');
 assert.ok(source.includes('new THREE.OctahedronGeometry(.22+Math.random()*.22,1)'),'the mine floor must include ore crystals');
 assert.ok(source.includes('new THREE.CylinderGeometry(.16,.23,.38,8)'),'the volcanic floor must include vent structures');
+assert.ok(source.includes('if(i%3===0){const glow=new THREE.PointLight(0xff4c1c,2.2,3.2)'),'volcanic point lights must be limited to a subset of vents for mobile performance');
 assert.ok(source.includes('new THREE.ConeGeometry(.28+Math.random()*.3,1.4+Math.random()*1.5,6)'),'the lava cavern must include hanging stalactites');
 assert.ok(source.includes('group.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh){o.castShadow=true;o.receiveShadow=true}})'),'environment props must participate in lighting and shadows');
 assert.ok(source.includes('const ambientSystems=[]'),'each floor must maintain a lightweight atmospheric particle system');
