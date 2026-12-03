@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
 import {getMovementVector,applyLookDelta} from '../public/controls.js';
 const empty=new Set();
 const key=(...values)=>new Set(values);
@@ -23,4 +24,6 @@ let angle=dampAngle(0,1,.016);assert.ok(angle>0&&angle<1,'rendered yaw should ea
 angle=dampAngle(Math.PI-.02,-Math.PI+.02,.016);assert.ok(Math.abs(angle-Math.PI)<.03,'yaw smoothing must take the short path across angle wrap');
 assert.equal(dampAngle(1,0,0),1,'zero elapsed time must not move the camera');
 const eased=dampValue(0,10,.016);assert.ok(eased>0&&eased<10,'pitch smoothing should ease without snapping');
+const server=await readFile(new URL('../server.js',import.meta.url),'utf8');
+assert.ok(server.includes('d.dash===true&&now>=p.dashReadyAt')&&server.includes('p.dashReadyAt=now+10000'),'server-authoritative dash must enforce a ten-second cooldown');
 console.log('PASS: camera yaw/pitch easing is frame-rate independent and angle-wrap safe.');
