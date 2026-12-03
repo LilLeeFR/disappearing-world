@@ -27,6 +27,16 @@ try{
  assert.ok(player().x<=28.8,'server must clamp movement inside the floor wall');
  assert.ok(player().x>27.5,'the player should be able to approach the boundary smoothly');
  console.log('PASS physics: repeated movement input is authoritatively clamped at the arena wall.');
+ await reset();await place(0,0);
+ const initial=messages.length;send('input',{x:1,z:0,yaw:0,jump:false,dash:false});
+ await wait(()=>messages.slice(initial).some(m=>m.type==='state'&&player()?.x>0));
+ const firstVelocity=player().vx;assert.ok(firstVelocity>0&&firstVelocity<7.5,'movement should accelerate from rest instead of instantly reaching full speed');
+ await new Promise(resolve=>setTimeout(resolve,55));send('input',{x:1,z:0,yaw:0,jump:false,dash:false});
+ await wait(()=>player()?.vx>firstVelocity);
+ const cruisingVelocity=player().vx;send('input',{x:0,z:0,yaw:0,jump:false,dash:false});
+ await wait(()=>Math.abs(player()?.vx||0)<cruisingVelocity);
+ console.log('PASS physics: movement accelerates smoothly, builds speed with sustained input, and eases when input is released.');
+
 
  await reset();
  let start=messages.length;send('input',{x:1,z:0,yaw:0,jump:false,dash:true});
