@@ -6,7 +6,7 @@ const itemMatch=source.match(/const ITEM=\[(.*?)\];/s);
 assert.ok(itemMatch,'item catalog must exist');
 assert.equal(itemMatch[1].match(/'[^']+'/g)?.length,16,'all sixteen one-use items must be registered');
 assert.ok(source.includes("if(item==='Shield Bomb'){p.shieldUntil=now+5000;"),'Shield Bomb must set its own five-second shield timer');
-assert.ok(source.includes("if(item==='Teleport Bomb'){const s=safe(n);p.x=s.x;p.z=s.z}"),'Teleport Bomb must move the player to a safe same-floor location');
+assert.ok(source.includes("else if(item==='Teleport Bomb'){const s=safe(n);if(!s)return;p.x=s.x;p.z=s.z}"),'Teleport Bomb must move the player to a safe same-floor location and fail safely when no landing exists');
 assert.ok(source.includes("else if(item==='Grapple Bomb'){let tx=p.x-Math.sin(p.yaw)*8"),'Grapple Bomb must pull toward a forward safe surface');
 assert.ok(source.includes("else if(item==='Decoy Bomb')effects.push("),'Decoy Bomb must create a temporary decoy');
 assert.ok(source.includes("else if(item==='Repair Bomb'){for(let id=0;id<3600;id++)"),'Repair Bomb must search for nearby collapsed tiles to restore');
