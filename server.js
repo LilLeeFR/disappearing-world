@@ -66,7 +66,7 @@ if(process.env.NODE_ENV==='test'&&process.env.DW_TEST_HOOKS==='1'&&p.alive&&m.ty
  for(const f of floors){f.startedAt=f.collapseAt=0;f.status='intact';f.rewarded=false;for(const c of f.cells){c.status='intact';c.warningAt=0}}
  let index=0;
  for(const q of players.values())if(q.joined)Object.assign(q,{alive:true,spectator:false,ready:false,reason:null,winner:false,level:1,x:0,z:index++===0?0:-4,y:0,vy:0,vx:0,vz:0,grounded:true,yaw:0,pitch:0,inventory:[],selected:0,frozenUntil:0,shieldUntil:0,forcefieldUntil:0,dashReadyAt:0,speedUntil:0,slowUntil:0,gravityUntil:0,blindUntil:0,lastItem:0,lastInput:0,lastMoveAt:0,lastChat:0});
- participants=new Set([...players.values()].filter(q=>q.joined).map(q=>q.id));roundSolo=participants.size===1;roundHadMultiple=participants.size>=2;phase='playing';endsAt=0;finishPendingAt=0;
+ participants=new Set([...players.values()].filter(q=>q.joined).map(q=>q.id));roundSolo=participants.size===1;phase='playing';endsAt=0;finishPendingAt=0;
  send(p,'test-reset',{ok:true});return;
 }
 if(process.env.NODE_ENV==='test'&&process.env.DW_TEST_HOOKS==='1'&&p.alive&&m.type==='test-set-level'){const level=Number(d.level);if(Number.isInteger(level)&&level>=1&&level<=5){p.level=level;p.x=0;p.z=0;p.y=p.vy=p.vx=p.vz=0;p.grounded=true;send(p,'test-set-level',{level})}return;}
