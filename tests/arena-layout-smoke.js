@@ -9,6 +9,7 @@ const serverRadii=serverMatch[1].split(',').map(Number),clientRadii=clientMatch[
 assert.deepEqual(serverRadii,clientRadii,'server collision bounds and client arena bounds must match');
 assert.equal(serverRadii.length,5,'the game must define five arena radii');
 assert.equal(serverRadii[4],30,'the final lava cavern must use the full 60-by-60 tile-grid radius');
+for(const radius of serverRadii){let validTiles=0;for(let z=0;z<60;z++)for(let x=0;x<60;x++){const wx=-30+(x+.5),wz=-30+(z+.5);if(Math.hypot(wx,wz)<radius-.12)validTiles++}assert.ok(validTiles>=2000,'every arena floor must contain at least two thousand individual tiles')}
 assert.ok(client.includes('new THREE.CylinderGeometry(32,33,.8,96)'),'the final lava basin must extend beyond the expanded final arena');
 assert.ok(client.includes('new THREE.PointLight(0xff3d08,180,75)'),'the expanded lava basin must have a proportionate light range');
 assert.ok(client.includes('Array.from({length:5},(_,i)=>texture(i+1))'),'each floor must have its own procedural material texture');
