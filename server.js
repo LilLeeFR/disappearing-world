@@ -1,33 +1,57 @@
-import express from "express";
-import http from "node:http";
-import { WebSocketServer } from "ws";
-import { randomUUID } from "node:crypto";
+import express from 'express';
+import http from 'node:http';
+import {WebSocketServer} from 'ws';
+import {randomUUID} from 'node:crypto';
 
-const app=express(), server=http.createServer(app), wss=new WebSocketServer({server,path:"/multiplayer"});
-const PORT=process.env.PORT||3000;
-app.use(express.static("public"));
-app.get("/health",(_,res)=>res.json({ok:true,game:"disappearing-world",players:players.size}));
-const players=new Map(), floors=[150,120,90,60,30].map((seconds,i)=>({level:i+1,seconds,startedAt:null,collapsed:false,cells:Array(64).fill(true)}));
-let round=1,phase="waiting",roundEndsAt=null,collapseAt=null,awarded=new Set(),effects=[];
-const items=["Explosion Bomb","Freeze Bomb","Shockwave Bomb","Smoke Bomb","Trap Bomb","Shield Bomb","Teleport Bomb"];
-function send(ws,type,data){if(ws.readyState===1)ws.send(JSON.stringify({type,data}));}
-function broadcast(type,data){for(const p of players.values())send(p.ws,type,data);}
-function snapshot(){return {round,phase,roundEndsAt,floors:floors.map(f=>({...f,cells:undefined,remaining:f.startedAt?Math.max(0,f.seconds-(Date.now()-f.startedAt)/1000):f.seconds})),players:[...players.values()].map(({ws,...p})=>p),effects};}
-function aliveOn(level){return [...players.values()].filter(p=>p.alive&&p.level===level);}
-function beginRound(){phase="playing";roundEndsAt=null;collapseAt=null;awarded.clear();effects=[];for(const f of floors){f.startedAt=null;f.collapsed=false;f.cells.fill(true)}for(const p of players.values()){p.alive=true;p.spectator=false;p.level=1;p.x=(Math.random()-.5)*8;p.z=(Math.random()-.5)*8;p.vx=0;p.vz=0;p.inventory=p.inventory||[];}broadcast("state",snapshot());}
-function eliminate(p,reason){if(!p.alive)return;p.alive=false;p.reason=reason;const remaining=aliveOn(p.level);if(remaining.length===1&&!awarded.has(p.level)){remaining[0].inventory.push(items[Math.floor(Math.random()*items.length)]);awarded.add(p.level)}}
-function tick(){const now=Date.now();if(phase==="playing"){for(const f of floors){if(f.startedAt&& !f.collapsed&&now-f.startedAt>=f.seconds*1000){f.collapsed=true;for(const p of aliveOn(f.level))p.level<5?(p.level++,p.x*=.7,p.z*=.7):(eliminate(p,"lava"));}}
-const alive=[...players.values()].filter(p=>p.alive);if(alive.length<=1&&players.size>=2){phase="results";roundEndsAt=now+10000;broadcast("result",{winner:alive[0]?.name||null,draw:alive.length===0});}
-} else if(phase==="results"&&now>=roundEndsAt){round++;beginRound();}
-broadcast("state",snapshot());}
-setInterval(tick,100);
-wss.on("connection",ws=>{const id=randomUUID();let player={id,ws,name:"Player",x:0,z:0,vx:0,vz:0,level:1,alive:false,spectator:true,inventory:[],frozenUntil:0,shieldUntil:0,lastChat:0,lastItem:0};
-players.set(id,player);send(ws,"welcome",{id,round,phase,players:[...players.values()].map(({ws,...p})=>p)});
-ws.on("message",raw=>{let m;try{m=JSON.parse(raw)}catch{return}const d=m.data||{};
-if(m.type==="join"){player.name=String(d.name||"Player").slice(0,18);player.spectator=phase==="playing";player.alive=!player.spectator;if(!player.spectator&&players.size>=2&&phase==="waiting")beginRound();}
-if(m.type==="move"&&player.alive&&Date.now()>player.frozenUntil){player.vx=Math.max(-1,Math.min(1,Number(d.x)||0));player.vz=Math.max(-1,Math.min(1,Number(d.z)||0));player.x=Math.max(-18,Math.min(18,player.x+player.vx*.18));player.z=Math.max(-18,Math.min(18,player.z+player.vz*.18));const f=floors[player.level-1];if(!f.startedAt)f.startedAt=Date.now();}
-if(m.type==="chat"){const text=String(d.text||"").trim().slice(0,240);if(text&&Date.now()-player.lastChat>500){player.lastChat=Date.now();broadcast("chat",{name:player.name,text})}}
-if(m.type==="item"&&player.alive&&Date.now()-player.lastItem>300){player.lastItem=Date.now();const item=player.inventory[0];if(item){player.inventory.shift();if(item==="Freeze Bomb")for(const p of aliveOn(player.level))if(p.id!==id)p.frozenUntil=Date.now()+3000;else{};if(item==="Shield Bomb")player.shieldUntil=Date.now()+5000;if(item==="Teleport Bomb"){player.x=(Math.random()-.5)*10;player.z=(Math.random()-.5)*10;}effects.push({item,level:player.level,x:player.x,z:player.z,until:Date.now()+2500});}}
-});
-ws.on("close",()=>{players.delete(id);if(phase==="waiting"&&players.size===0)phase="waiting"});});
-server.listen(PORT,"0.0.0.0",()=>console.log("Disappearing World listening on",PORT));
+const app=express(),server=http.createServer(app),wss=new WebSocketServer({server,path:'/multiplayer'});
+const PORT=process.env.PORT||3000,TIMES=[150,120,90,60,30],RADII=[18,15,12,9,6];
+const ITEM=['Explosion Bomb','Freeze Bomb','Shockwave Bomb','Smoke Bomb','Trap Bomb','Shield Bomb','Teleport Bomb'];
+const players=new Map(),chat=[];let participants=new Set(),round=1,phase='waiting',endsAt=0,last=Date.now(),nextPartial=Date.now()+30000,partial=null;
+const floors=TIMES.map((seconds,i)=>({level:i+1,seconds,startedAt:0,collapseAt:0,status:'intact',rewarded:false,cells:Array.from({length:96},(_,id)=>({id,status:'intact',warningAt:0}))})),effects=[];
+app.use(express.static('public'));app.get('/health',(_,r)=>r.json({ok:true,players:players.size,phase,round}));
+const send=(p,type,data)=>{if(p.ws.readyState===1)p.ws.send(JSON.stringify({type,data}))};
+const broadcast=(type,data)=>players.forEach(p=>send(p,type,data));
+const clean=p=>{const {ws,...v}=p;return v},alive=level=>[...players.values()].filter(p=>p.alive&&(!level||p.level===level));
+const floor=n=>floors[n-1],cell=(x,z)=>{const a=(Math.atan2(z,x)+Math.PI*2)%(Math.PI*2);return Math.min(7,Math.floor(Math.hypot(x,z)/2.4))*12+Math.floor(a/(Math.PI/6))};
+const hole=(n,x,z)=>floor(n).status==='collapsed'||floor(n).cells[cell(x,z)]?.status==='collapsed';
+const event=(name,data={})=>broadcast('event',{name,...data});
+function startFloor(n){const f=floor(n);if(!f.startedAt){f.startedAt=Date.now();f.collapseAt=f.startedAt+f.seconds*1000;event('floor-start',{level:n})}}
+function safe(n){for(let i=0;i<60;i++){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*(RADII[n-1]-2),x=Math.cos(a)*r,z=Math.sin(a)*r;if(!hole(n,x,z))return{x,z}}return{x:0,z:0}}
+function crack(n,id,delay=1000){const c=floor(n).cells[id];if(!c||c.status!=='intact')return;c.status='cracking';c.warningAt=Date.now()+delay;event('cell-cracking',{level:n,id})}
+function reset(){for(const f of floors){f.startedAt=f.collapseAt=0;f.status='intact';f.rewarded=false;for(const c of f.cells){c.status='intact';c.warningAt=0}}effects.length=0;partial=null;nextPartial=Date.now()+30000+Math.random()*25000}
+function begin(){phase='playing';endsAt=0;participants=new Set(players.keys());reset();for(const p of players.values())Object.assign(p,{alive:true,spectator:false,level:1,x:(Math.random()-.5)*8,z:(Math.random()-.5)*8,y:0,vy:0,grounded:true,vx:0,vz:0,inventory:[],selected:0,frozenUntil:0,shieldUntil:0,dashReadyAt:0,reason:null});event('round-start',{round})}
+function eliminate(p,reason){if(!p.alive)return;p.alive=false;p.spectator=true;p.reason=reason;p.vx=p.vz=0;event('elimination',{playerId:p.id,reason})}
+function explosion(n,x,z,type){const now=Date.now();for(const p of alive(n)){const d=Math.hypot(p.x-x,p.z-z);if(d<6&&p.shieldUntil<now){if(type==='Freeze Bomb')p.frozenUntil=now+3000;if(type==='Shockwave Bomb'){const dx=p.x-x,dz=p.z-z,l=Math.max(.1,Math.hypot(dx,dz));p.x+=dx/l*3;p.z+=dz/l*3;const max=RADII[n-1]-1.4,dist=Math.hypot(p.x,p.z);if(dist>max){p.x*=max/dist;p.z*=max/dist}}}}
+if(type==='Explosion Bomb')for(let id=0;id<96;id++){const a=(id%12+.5)*Math.PI/6,r=Math.floor(id/12)*2.4+1.2;if(Math.hypot(Math.cos(a)*r-x,Math.sin(a)*r-z)<6)crack(n,id,250)}
+effects.push({id:randomUUID(),type,x,z,level:n,until:now+3500});event('bomb-explosion',{level:n,x,z,item:type})}
+function useItem(p){const item=p.inventory[p.selected]||p.inventory[0];if(!item)return;const n=p.level,now=Date.now();if(item==='Shield Bomb'){p.shieldUntil=now+5000;effects.push({id:randomUUID(),type:item,x:p.x,z:p.z,level:n,until:now+5000})}
+else if(item==='Teleport Bomb'){const s=safe(n);p.x=s.x;p.z=s.z}
+else if(item==='Trap Bomb'){effects.push({id:randomUUID(),type:item,x:p.x,z:p.z,level:n,owner:p.id,until:now+30000})}
+else if(item==='Smoke Bomb')effects.push({id:randomUUID(),type:item,x:p.x,z:p.z,level:n,until:now+6500});
+else if(['Explosion Bomb','Freeze Bomb','Shockwave Bomb'].includes(item)){const x=p.x+Math.sin(p.yaw)*3,z=p.z-Math.cos(p.yaw)*3;effects.push({id:randomUUID(),type:'thrown-'+item,x,z,level:n,until:now+3000});setTimeout(()=>explosion(n,x,z,item),3000)}
+else return;p.inventory.splice(p.inventory.indexOf(item),1);p.selected=Math.min(p.selected,Math.max(0,p.inventory.length-1));event('item-used',{playerId:p.id,item})}
+function collapse(f){if(f.status!=='intact')return;f.status='collapsing';event('floor-warning',{level:f.level});for(const c of f.cells)crack(f.level,c.id,1800);setTimeout(()=>{f.status='collapsed';for(const c of f.cells)c.status='collapsed';for(const p of alive(f.level)){if(f.level===5)eliminate(p,'lava');else{p.level++;const s=safe(p.level);p.x=s.x;p.z=s.z;p.y=p.vy=0;p.grounded=true;startFloor(p.level)}}event('floor-collapsed',{level:f.level})},1900)}
+function snapshot(){const now=Date.now();return{round,phase,endsAt,players:[...players.values()].map(clean),floors:floors.map(f=>({level:f.level,seconds:f.seconds,started:!!f.startedAt,remaining:f.startedAt?Math.max(0,(f.collapseAt-now)/1000):f.seconds,status:f.status,cells:f.cells.filter(c=>c.status!=='intact').map(c=>({id:c.id,status:c.status}))})),effects:effects.filter(e=>e.until>now),partial}}
+function tick(){const now=Date.now(),dt=Math.min(.1,(now-last)/1000);last=now;for(let i=effects.length-1;i>=0;i--)if(effects[i].until<=now)effects.splice(i,1);
+if(phase==='playing'){for(const f of floors){if(f.startedAt&&f.status==='intact'&&now>=f.collapseAt)collapse(f);for(const c of f.cells)if(c.status==='cracking'&&now>=c.warningAt){c.status='collapsed';event('cell-collapsed',{level:f.level,id:c.id})}}
+if(now>nextPartial){const opts=floors.filter(f=>f.startedAt&&f.status==='intact');if(opts.length){const f=opts[Math.floor(Math.random()*opts.length)],id=Math.floor(Math.random()*96);partial={level:f.level,id,at:now+2500};event('partial-warning',{level:f.level,id});setTimeout(()=>{crack(f.level,id,900);partial=null},2500)}nextPartial=now+30000+Math.random()*35000}
+for(const p of alive()){if(p.vy!==0||p.y>0){p.vy-=22*dt;p.y+=p.vy*dt;if(p.y<=0&&!hole(p.level,p.x,p.z)){p.y=p.vy=0;p.grounded=true}}
+const max=RADII[p.level-1]-1.3,d=Math.hypot(p.x,p.z);if(d>max){p.x*=max/d;p.z*=max/d;p.vx=p.vz=0}
+if(hole(p.level,p.x,p.z)){if(p.grounded){p.vy=-2;p.grounded=false}if(p.y< -5){if(p.level===5)eliminate(p,'lava');else{p.level++;const s=safe(p.level);p.x=s.x;p.z=s.z;p.y=p.vy=0;p.grounded=true;startFloor(p.level);event('player-fell',{playerId:p.id,level:p.level})}}}
+const f=floor(p.level),id=cell(p.x,p.z);if(!f.startedAt)startFloor(p.level);if(f.cells[id]?.status==='intact')crack(p.level,id);
+for(const trap of [...effects])if(trap.type==='Trap Bomb'&&trap.level===p.level&&trap.owner!==p.id&&Math.hypot(trap.x-p.x,trap.z-p.z)<1){effects.splice(effects.indexOf(trap),1);explosion(p.level,trap.x,trap.z,'Explosion Bomb');break}}
+for(let n=1;n<=5;n++){const contenders=alive(n);if(contenders.length===1&&!floor(n).rewarded){floor(n).rewarded=true;const p=contenders[0],item=ITEM[Math.floor(Math.random()*ITEM.length)];p.inventory.push(item);event('item-award',{playerId:p.id,item,level:n})}}
+const living=alive();if(living.length<=1&&participants.size>=2){phase='results';endsAt=now+10000;broadcast('result',{winner:living[0]?.name||null,draw:living.length===0,endsAt})}}
+else if(phase==='results'&&now>=endsAt){round++;begin()}broadcast('state',snapshot())}
+setInterval(tick,50);
+wss.on('connection',ws=>{const id=randomUUID(),p={id,ws,name:'Player',x:0,z:0,y:0,vy:0,vx:0,vz:0,yaw:0,pitch:0,level:1,alive:false,spectator:true,grounded:true,inventory:[],selected:0,frozenUntil:0,shieldUntil:0,dashReadyAt:0,lastInput:0,lastMoveAt:0,lastChat:0,lastItem:0};players.set(id,p);send(p,'welcome',{id,round,phase,chat,players:[...players.values()].map(clean)});
+ws.on('message',raw=>{if(raw.length>4096)return;let m;try{m=JSON.parse(raw)}catch{return}const d=m.data||{},now=Date.now();
+if(m.type==='join'){p.name=String(d.name||'Player').replace(/[<>\\u0000-\\u001f]/g,'').trim().slice(0,18)||'Player';p.spectator=phase!=='waiting';p.alive=!p.spectator;if(!p.spectator){const s=safe(1);p.x=s.x;p.z=s.z}if(phase==='waiting'&&players.size>=2)begin();send(p,'joined',{spectator:p.spectator})}
+if(m.type==='input'&&p.alive&&now-p.lastInput>=25){p.lastInput=now;if(now<p.frozenUntil)return;const x=Math.max(-1,Math.min(1,Number(d.x)||0)),z=Math.max(-1,Math.min(1,Number(d.z)||0));p.yaw=Number.isFinite(d.yaw)?d.yaw:p.yaw;p.pitch=Math.max(-1.2,Math.min(1.2,Number(d.pitch)||0));const dt=Math.min(.08,Math.max(.025,(now-(p.lastMoveAt||now-45))/1000));p.lastMoveAt=now;p.vx=x*7.5;p.vz=z*7.5;p.x+=p.vx*dt;p.z+=p.vz*dt;if(d.jump&&p.grounded){p.vy=8.5;p.grounded=false}if(d.dash&&now>=p.dashReadyAt){const l=Math.max(.01,Math.hypot(x,z));p.vx=x/l*22;p.vz=z/l*22;p.x+=p.vx*.18;p.z+=p.vz*.18;p.dashReadyAt=now+10000;event('dash',{playerId:id,readyAt:p.dashReadyAt})}}
+if(m.type==='select-item')p.selected=Math.max(0,Math.min(p.inventory.length-1,Math.floor(Number(d.index)||0)));
+if(m.type==='use-item'&&p.alive&&now-p.lastItem>250){p.lastItem=now;useItem(p)}
+if(m.type==='chat'){const text=String(d.text||'').replace(/[\\u0000-\\u001f]/g,'').trim().slice(0,240);if(text&&now-p.lastChat>450){p.lastChat=now;const msg={name:p.name,text,at:now};chat.push(msg);if(chat.length>60)chat.shift();broadcast('chat',msg)}}
+if(m.type==='spectate'&&!p.alive){const t=players.get(String(d.targetId));if(t?.alive)p.spectateTarget=t.id}}
+);
+ws.on('close',()=>{players.delete(id);participants.delete(id);if(phase==='playing'&&participants.size>=2&&alive().length<=1){const a=alive();phase='results';endsAt=Date.now()+10000;broadcast('result',{winner:a[0]?.name||null,draw:a.length===0,endsAt})}})});
+server.listen(PORT,'0.0.0.0',()=>console.log('Disappearing World listening on '+PORT));
