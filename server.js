@@ -61,23 +61,23 @@ else if(phase==='results'&&now>=endsAt){round++;phase='waiting';endsAt=0;finishP
 setInterval(tick,50);
 wss.on('connection',ws=>{const id=randomUUID(),p={id,ws,name:'Player',joined:false,ready:false,x:0,z:0,y:0,vy:0,vx:0,vz:0,yaw:0,pitch:0,level:1,alive:false,spectator:true,grounded:true,inventory:[],selected:0,frozenUntil:0,shieldUntil:0,forcefieldUntil:0,dashReadyAt:0,lastInput:0,lastMoveAt:0,lastChat:0,lastItem:0};players.set(id,p);send(p,'welcome',{id,round,phase,chat,players:[...players.values()].map(clean)});send(p,'state',snapshot(true));
 ws.on('message',raw=>{if(raw.length>4096)return;let m;try{m=JSON.parse(raw)}catch{return}if(!m||typeof m!=='object'||Array.isArray(m))return;const d=m.data&&typeof m.data==='object'&&!Array.isArray(m.data)?m.data:{},now=Date.now();
-if(process.env.NODE_ENV==='test'&&p.alive&&m.type==='test-reset'){
+if(process.env.NODE_ENV==='test'&&process.env.DW_TEST_HOOKS==='1'&&p.alive&&m.type==='test-reset'){
  effects.length=0;partial=null;nextPartial=Date.now()+120000;nextHazard=Date.now()+120000;
  for(const f of floors){f.startedAt=f.collapseAt=0;f.status='intact';f.rewarded=false;for(const c of f.cells){c.status='intact';c.warningAt=0}}
  let index=0;
  for(const q of players.values())if(q.alive)Object.assign(q,{level:1,x:0,z:index++===0?0:-4,y:0,vy:0,vx:0,vz:0,grounded:true,yaw:0,pitch:0,inventory:[],selected:0,frozenUntil:0,shieldUntil:0,forcefieldUntil:0,dashReadyAt:0,speedUntil:0,slowUntil:0,gravityUntil:0,blindUntil:0,lastItem:0});
  send(p,'test-reset',{ok:true});return;
 }
-if(process.env.NODE_ENV==='test'&&p.alive&&m.type==='test-place'){
+if(process.env.NODE_ENV==='test'&&process.env.DW_TEST_HOOKS==='1'&&p.alive&&m.type==='test-place'){
  const x=Number(d.x),z=Number(d.z),yaw=Number(d.yaw);
  if(Number.isFinite(x)&&Number.isFinite(z)&&Math.hypot(x,z)<RADII[p.level-1]-2){p.x=x;p.z=z;p.y=p.vy=0;p.grounded=true;if(Number.isFinite(yaw))p.yaw=yaw;send(p,'test-place',{x:p.x,z:p.z,yaw:p.yaw})}
  return;
 }
-if(process.env.NODE_ENV==='test'&&p.alive&&m.type==='test-grant-item'){
+if(process.env.NODE_ENV==='test'&&process.env.DW_TEST_HOOKS==='1'&&p.alive&&m.type==='test-grant-item'){
  if(ITEM.includes(d.item)){p.inventory.push(d.item);p.selected=p.inventory.length-1;send(p,'test-item-granted',{item:d.item})}
  return;
 }
-if(process.env.NODE_ENV==='test'&&p.alive&&m.type==='test-collapse-cell'){
+if(process.env.NODE_ENV==='test'&&process.env.DW_TEST_HOOKS==='1'&&p.alive&&m.type==='test-collapse-cell'){
  const level=Number(d.level),id=Number(d.id);
  if(Number.isInteger(level)&&level>=1&&level<=5&&Number.isInteger(id)&&id>=0&&id<3600){const c=floor(level).cells[id];c.status='collapsed';c.warningAt=0;event('cell-collapsed',{level,id});send(p,'test-cell-collapsed',{level,id})}
  return;
