@@ -95,9 +95,9 @@ function addAtmosphere(level){
  const count=level===5?110:level===4?90:70,radius=radii[level-1],positions=new Float32Array(count*3),color=[0xc6d0b9,0x91c7e8,0xd5b68c,0xff713c,0xff8a3c][level-1];
  for(let i=0;i<count;i++){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*radius*.76;positions[i*3]=Math.cos(a)*r;positions[i*3+1]=.35+Math.random()*3.8;positions[i*3+2]=Math.sin(a)*r}
  const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));
- const baseOpacity=level>=4?.62:.38,material=new THREE.PointsMaterial({color,size:level>=4?.095:.065,transparent:true,opacity:baseOpacity,depthWrite:false,sizeAttenuation:true,blending:level>=4?THREE.AdditiveBlending:THREE.NormalBlending});
+ const baseOpacity=level>=4 ? 0.62 : 0.38,material=new THREE.PointsMaterial({color,size:level>=4 ? 0.095 : 0.065,transparent:true,opacity:baseOpacity,depthWrite:false,sizeAttenuation:true,blending:level>=4?THREE.AdditiveBlending:THREE.NormalBlending});
  const points=new THREE.Points(geometry,material);groups[level-1].add(points);
- ambientSystems.push({points,material,baseOpacity,phase:level,spin:level>=4?.035:.012});
+ ambientSystems.push({points,material,baseOpacity,phase:level,spin:level>=4 ? 0.035 : 0.012});
 }
 for(let level=1;level<=5;level++)addAtmosphere(level);
 
