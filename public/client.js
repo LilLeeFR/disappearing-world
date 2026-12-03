@@ -80,7 +80,7 @@ function addFloorDressing(level){
    const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.22+Math.random()*.22,1),new THREE.MeshStandardMaterial({color:i%4===0?0x5aa6bc:0xc08c4e,emissive:i%4===0?0x123e52:0x4a2a0c,emissiveIntensity:.55,metalness:.18,roughness:.3}));crystal.position.set(x*1.035,.55,z*1.035);crystal.scale.y=1.6;group.add(crystal);
   }else if(level===4){
    const vent=new THREE.Mesh(new THREE.CylinderGeometry(.16,.23,.38,8),new THREE.MeshStandardMaterial({color:0x382923,roughness:.95}));vent.position.set(x,.18,z);group.add(vent);
-   const glow=new THREE.PointLight(0xff4c1c,2.2,3.2);glow.position.set(x,.35,z);group.add(glow);
+   if(i%3===0){const glow=new THREE.PointLight(0xff4c1c,2.2,3.2);glow.position.set(x,.35,z);group.add(glow)}
   }else if(level===5){
    const stalactite=new THREE.Mesh(new THREE.ConeGeometry(.28+Math.random()*.3,1.4+Math.random()*1.5,6),new THREE.MeshStandardMaterial({color:0x382722,roughness:1}));stalactite.position.set(x,6.4,z);stalactite.rotation.x=Math.PI;group.add(stalactite);
    if(i%3===0){const ember=new THREE.Mesh(new THREE.OctahedronGeometry(.16,1),new THREE.MeshStandardMaterial({color:0xff6a21,emissive:0xff3208,emissiveIntensity:2.4}));ember.position.set(x,.35,z);group.add(ember)}
