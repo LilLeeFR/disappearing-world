@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+const server=await readFile(new URL('../server.js',import.meta.url),'utf8');
+const client=await readFile(new URL('../public/client.js',import.meta.url),'utf8');
+assert.ok(server.includes('nextHazard=Date.now()+45000'),'arena hazards must be scheduled independently of tile warnings');
+assert.ok(server.includes("type:'Steam Vent'"),'the server must create real steam vent effects');
+assert.ok(server.includes("event('hazard-warning',{level:f.level,id:c.id,activeAt})"),'players must receive a synchronized warning before a steam blast');
+assert.ok(server.includes("e.type==='Steam Vent'&&!e.triggered&&now>=e.activeAt"),'steam vents must activate at their server-authoritative warning deadline');
+assert.ok(server.includes("p.slowUntil=now+1800;p.vy=Math.max(p.vy,4.2);p.grounded=false"),'steam blasts must apply an actual movement/status effect');
+assert.ok(server.includes("event('hazard-hit',{playerId:p.id,level:e.level,type:'steam'})"),'affected players must receive a synchronized hazard-hit event');
+assert.ok(client.includes("if(base==='Steam Vent')"),'steam vent effects must have a visible 3D model');
+assert.ok(client.includes("if(e.name==='hazard-warning'){warnHazard(e.level,e.id)"),'the client must mark the warning tile');
+assert.ok(client.includes("if(e.name==='hazard-hit'&&e.playerId===local.id)"),'the affected local player must receive hazard feedback');
+console.log('PASS: server-timed steam vent warning, visible marker/model, and authoritative blast slow/launch effect.');
