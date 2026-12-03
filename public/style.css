@@ -12,3 +12,5 @@
 .ready-status.spectating{color:#a6b8c5;letter-spacing:.06em}
 
 #mobile-controls button{touch-action:none}
+
+#aim-reticle{position:fixed;z-index:6;left:50%;top:50%;width:8px;height:8px;border:1.5px solid #fff2c7;border-radius:50%;transform:translate(-50%,-50%) scale(.7);opacity:0;pointer-events:none;transition:opacity .12s,transform .12s;box-shadow:0 0 8px #ffb65c99}#aim-reticle:before,#aim-reticle:after{content:'';position:absolute;background:#fff2c7;box-shadow:0 0 5px #ffb65c}#aim-reticle:before{width:17px;height:1px;left:-6px;top:2px}#aim-reticle:after{width:1px;height:17px;left:2px;top:-6px}#aim-reticle.active{opacity:1;transform:translate(-50%,-50%) scale(1.15)}
