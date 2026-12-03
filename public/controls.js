@@ -21,3 +21,12 @@ export function applyLookDelta(yaw, pitch, dx, dy, sensitivityX, sensitivityY) {
     pitch: Math.max(-1.25, Math.min(1.25, pitch - dy * sensitivityY))
   };
 }
+
+// Frame-rate-independent smoothing for rendered first-person camera orientation.
+export function dampAngle(current, target, dt, response=26) {
+  const blend = 1 - Math.exp(-Math.max(0, dt) * response);
+  return current + Math.atan2(Math.sin(target-current), Math.cos(target-current)) * blend;
+}
+export function dampValue(current, target, dt, response=26) {
+  return current + (target-current) * (1-Math.exp(-Math.max(0, dt)*response));
+}
