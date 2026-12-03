@@ -3,6 +3,7 @@ import {readFile} from 'node:fs/promises';
 const server=await readFile(new URL('../server.js',import.meta.url),'utf8');
 const client=await readFile(new URL('../public/client.js',import.meta.url),'utf8');
 assert.ok(server.includes("event('partial-warning',{level:f.level,id})"),'server must announce the threatened tile before activation');
+assert.ok(server.includes("f.cells[id]?.status==='intact'")&&server.includes('if(id>=0){partial='),'unstable-tile warnings must target an intact tile and fail closed if no safe tile exists');
 assert.ok(server.includes("partial={level:f.level,id,at:now+2500}"),'unstable tiles must provide an advance warning window');
 assert.ok(client.includes("if(e.name==='partial-warning')"),'client must handle partial tile warnings');
 assert.ok(client.includes('UNSTABLE TILE — MOVE OFF THE MARKED SPOT!'),'players must receive a clear warning message');
