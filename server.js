@@ -61,6 +61,27 @@ else if(phase==='results'&&now>=endsAt){round++;phase='waiting';endsAt=0;finishP
 setInterval(tick,50);
 wss.on('connection',ws=>{const id=randomUUID(),p={id,ws,name:'Player',joined:false,ready:false,x:0,z:0,y:0,vy:0,vx:0,vz:0,yaw:0,pitch:0,level:1,alive:false,spectator:true,grounded:true,inventory:[],selected:0,frozenUntil:0,shieldUntil:0,forcefieldUntil:0,dashReadyAt:0,lastInput:0,lastMoveAt:0,lastChat:0,lastItem:0};players.set(id,p);send(p,'welcome',{id,round,phase,chat,players:[...players.values()].map(clean)});send(p,'state',snapshot(true));
 ws.on('message',raw=>{if(raw.length>4096)return;let m;try{m=JSON.parse(raw)}catch{return}if(!m||typeof m!=='object'||Array.isArray(m))return;const d=m.data&&typeof m.data==='object'&&!Array.isArray(m.data)?m.data:{},now=Date.now();
+if(process.env.NODE_ENV==='test'&&p.alive&&m.type==='test-reset'){
+ effects.length=0;partial=null;nextPartial=Date.now()+120000;nextHazard=Date.now()+120000;
+ for(const f of floors){f.startedAt=f.collapseAt=0;f.status='intact';f.rewarded=false;for(const c of f.cells){c.status='intact';c.warningAt=0}}
+ let index=0;
+ for(const q of players.values())if(q.alive)Object.assign(q,{level:1,x:0,z:index++===0?0:-4,y:0,vy:0,vx:0,vz:0,grounded:true,yaw:0,pitch:0,inventory:[],selected:0,frozenUntil:0,shieldUntil:0,forcefieldUntil:0,dashReadyAt:0,speedUntil:0,slowUntil:0,gravityUntil:0,blindUntil:0,lastItem:0});
+ send(p,'test-reset',{ok:true});return;
+}
+if(process.env.NODE_ENV==='test'&&p.alive&&m.type==='test-place'){
+ const x=Number(d.x),z=Number(d.z),yaw=Number(d.yaw);
+ if(Number.isFinite(x)&&Number.isFinite(z)&&Math.hypot(x,z)<RADII[p.level-1]-2){p.x=x;p.z=z;p.y=p.vy=0;p.grounded=true;if(Number.isFinite(yaw))p.yaw=yaw;send(p,'test-place',{x:p.x,z:p.z,yaw:p.yaw})}
+ return;
+}
+if(process.env.NODE_ENV==='test'&&p.alive&&m.type==='test-grant-item'){
+ if(ITEM.includes(d.item)){p.inventory.push(d.item);p.selected=p.inventory.length-1;send(p,'test-item-granted',{item:d.item})}
+ return;
+}
+if(process.env.NODE_ENV==='test'&&p.alive&&m.type==='test-collapse-cell'){
+ const level=Number(d.level),id=Number(d.id);
+ if(Number.isInteger(level)&&level>=1&&level<=5&&Number.isInteger(id)&&id>=0&&id<3600){const c=floor(level).cells[id];c.status='collapsed';c.warningAt=0;event('cell-collapsed',{level,id});send(p,'test-cell-collapsed',{level,id})}
+ return;
+}
 if(m.type==='join'&&!p.joined){p.name=String(d.name||'Player').replaceAll('<','').replaceAll('>','').trim().slice(0,18)||'Player';p.joined=true;p.ready=false;p.spectator=phase!=='waiting';p.alive=false;if(phase==='waiting'){const s=safe(1);if(s){p.x=s.x;p.z=s.z}}send(p,'joined',{spectator:p.spectator,phase,readyRequired:true})}
 if(m.type==='ready'&&p.joined&&(phase==='waiting'||(phase==='countdown'&&participants.has(p.id)))){p.ready=d.ready===true;if(phase==='countdown'&&!p.ready){phase='waiting';endsAt=0;participants.clear();event('countdown-cancelled')}const joined=[...players.values()].filter(v=>v.joined);if(phase==='waiting'&&joined.length&&joined.every(v=>v.ready))begin();}
 if(m.type==='input'&&p.alive&&now-p.lastInput>=25){p.lastInput=now;if(now<p.frozenUntil)return;let x=Number(d.x),z=Number(d.z);if(!Number.isFinite(x)||!Number.isFinite(z))return;x=Math.max(-1,Math.min(1,x));z=Math.max(-1,Math.min(1,z));const magnitude=Math.hypot(x,z);if(magnitude>1){x/=magnitude;z/=magnitude}if(Number.isFinite(d.yaw))p.yaw=Math.atan2(Math.sin(d.yaw),Math.cos(d.yaw));p.pitch=Number.isFinite(d.pitch)?Math.max(-1.2,Math.min(1.2,d.pitch)):p.pitch;const dt=Math.min(.08,Math.max(.025,(now-(p.lastMoveAt||now-45))/1000));p.lastMoveAt=now;const speed=p.slowUntil>now?3.2:p.speedUntil>now?12:7.5;p.vx=x*speed;p.vz=z*speed;p.x+=p.vx*dt;p.z+=p.vz*dt;if(d.jump===true&&p.grounded){p.vy=p.gravityUntil>now?11.5:8.5;p.grounded=false}if(d.dash===true&&now>=p.dashReadyAt){const l=Math.max(.01,Math.hypot(x,z));p.vx=x/l*22;p.vz=z/l*22;p.x+=p.vx*.18;p.z+=p.vz*.18;p.dashReadyAt=now+10000;event('dash',{playerId:id,readyAt:p.dashReadyAt})}}
