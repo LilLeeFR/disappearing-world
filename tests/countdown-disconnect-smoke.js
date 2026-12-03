@@ -14,6 +14,8 @@ try{
  await wait(()=>second.messages.some(m=>m.type==='event'&&m.data.name==='countdown'&&m.data.players===2),5000);
  const late=await connect('CountdownSpectator');
  if(!late.messages.find(m=>m.type==='joined').data.spectator)throw new Error('A countdown-time joiner must spectate the already-started countdown.');
+ const lateId=late.messages.find(m=>m.type==='welcome').data.id;late.ws.send(JSON.stringify({type:'ready',data:{ready:true}}));await new Promise(resolve=>setTimeout(resolve,140));
+ const lateDuring=late.messages.filter(m=>m.type==='state').at(-1)?.data.players.find(p=>p.id===lateId);if(lateDuring?.ready||!lateDuring?.spectator)throw new Error('A late joiner must not READY into a countdown that is already locked.');
  const observer=await connect('DisconnectingSpectator'),countBeforeObserverLeaves=second.messages.filter(m=>m.type==='event'&&m.data.name==='countdown').length;
  observer.ws.close();await new Promise(resolve=>setTimeout(resolve,220));
  const countAfterObserverLeaves=second.messages.filter(m=>m.type==='event'&&m.data.name==='countdown').length;
@@ -21,7 +23,7 @@ try{
  const oldCountdown=second.messages.filter(m=>m.type==='event'&&m.data.name==='countdown').at(-1).data;
  first.ws.close();
  await wait(()=>second.messages.some(m=>m.type==='event'&&m.data.name==='countdown'&&m.data.solo===true&&m.data.endsAt>oldCountdown.endsAt),5000);
- const lateId=late.messages.find(m=>m.type==='welcome').data.id,secondId=second.messages.find(m=>m.type==='welcome').data.id;
+ const secondId=second.messages.find(m=>m.type==='welcome').data.id;
  await wait(()=>second.messages.some(m=>m.type==='state'&&m.data.phase==='playing'&&m.data.players.some(p=>p.id===secondId&&p.alive)));
  const latePlayer=late.messages.filter(m=>m.type==='state').at(-1).data.players.find(p=>p.id===lateId);
  if(latePlayer.alive||!latePlayer.spectator)throw new Error('A countdown-time spectator was incorrectly added to the restarted round.');
