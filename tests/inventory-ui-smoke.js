@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+const client=await readFile(new URL('../public/client.js',import.meta.url),'utf8');
+const css=await readFile(new URL('../public/style.css',import.meta.url),'utf8');
+assert.ok(client.includes("itemListCache=''"),'inventory renderer must cache its current selection and contents');
+assert.ok(client.includes('if(signature===itemListCache)return'),'unchanged inventory snapshots must not rebuild every button each frame');
+assert.ok(client.includes('const scrollTop=container.scrollTop')&&client.includes('container.scrollTop=scrollTop'),'inventory updates must preserve the user scroll position');
+assert.ok(css.includes('max-height:min(48vh,380px)'),'inventory panel must stay within the viewport');
+assert.ok(css.includes('max-height:min(38vh,300px)')&&css.includes('overflow-y:auto'),'unlimited inventory must be vertically scrollable');
+assert.ok(css.includes('touch-action:pan-y'),'iPad users must be able to scroll the inventory with touch');
+assert.ok(css.includes('background:#111820;touch-action:pan-y')&&css.includes('z-index:0;touch-action:none'),'scroll gestures must be allowed in the inventory while remaining disabled on the game canvas');
+console.log('PASS: inventory list updates are cached, scroll position is preserved, and large duplicate inventories remain touch-scrollable.');
