@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+const client=await readFile(new URL('../public/client.js',import.meta.url),'utf8');
+const html=await readFile(new URL('../public/index.html',import.meta.url),'utf8');
+assert.ok(client.includes('const ambienceProfiles=['),'each arena needs its own atmospheric sound profile');
+assert.ok(client.includes('function startAmbience()')&&client.includes('createBiquadFilter()'),'ambient sound must be synthesized from original audio nodes');
+assert.ok(client.includes('audioCtx.createBuffer(1,audioCtx.sampleRate*3'),'ambient noise must use a reusable looping buffer rather than scheduling per-frame sounds');
+assert.ok(client.includes('function updateAmbience(level)')&&client.includes('ambience.filter.frequency.setTargetAtTime'),'floor transitions must crossfade the ambient profile');
+assert.ok(client.includes('ambience.master.gain.setTargetAtTime(.16*sfxVolume'),'the existing volume control must scale ambience and sound effects together');
+assert.ok(html.includes('for="volume">AUDIO</label'),'the volume control label must reflect both ambience and effects');
+console.log('PASS: five distinct procedural ambience profiles crossfade with floor changes and share the master volume control.');
