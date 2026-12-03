@@ -7,7 +7,7 @@ const clients=[];
 const wait=(fn,ms=7000)=>new Promise((resolve,reject)=>{const start=Date.now();const poll=()=>{const value=fn();if(value)return resolve(value);if(Date.now()-start>ms)return reject(new Error('Timed out in simultaneous draw test. '+output));setTimeout(poll,40)};poll()});
 async function connect(name){const ws=new WebSocket('ws://127.0.0.1:'+port+'/multiplayer'),messages=[];clients.push(ws);ws.on('message',b=>{try{messages.push(JSON.parse(b.toString()))}catch{}});await once(ws,'open');ws.send(JSON.stringify({type:'join',data:{name}}));await wait(()=>messages.some(m=>m.type==='joined'));return{ws,messages}}
 const player=(c,id)=>c.messages.filter(m=>m.type==='state').at(-1)?.data.players.find(p=>p.id===id);
-function cellId(p){return Math.floor(p.z+30)*60+Math.floor(p.x+30)}
+function cellId(p){return Math.floor((p.z+36)/1.2)*60+Math.floor((p.x+36)/1.2)}
 try{
  await wait(()=>output.includes('listening on'),5000);
  const a=await connect('DrawA'),b=await connect('DrawB');
