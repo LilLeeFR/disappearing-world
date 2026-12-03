@@ -18,7 +18,7 @@ assert.ok(source.includes("else if(item==='Smoke Bomb')effects.push("),'Smoke Bo
 assert.ok(source.includes("else if(item==='Trap Bomb')effects.push("),'Trap Bomb must create a timed hidden trap');
 assert.ok(source.includes("if(type==='Freeze Bomb')p.frozenUntil=now+3000"),'Freeze Bomb must freeze nearby opponents for three seconds');
 assert.ok(source.includes("if(type==='Shockwave Bomb'){const dx=p.x-x,dz=p.z-z"),'Shockwave Bomb must push nearby opponents');
-assert.ok(source.includes("setTimeout(()=>{if(round===activeRound&&phase==='playing')explosion(n,x,z,item)},3000)"),'thrown bombs must use the three-second fuse');
+assert.ok(source.includes("setTimeout(()=>{if(round===activeRound&&phase==='playing')explosion(n,x,z,item)},900)")&&source.includes('until:now+1000'),'thrown bombs must use the visible 0.9-second flight and fuse');
 assert.ok(source.includes("Math.hypot(e.x-p.x,e.z-p.z)<=3.5"),'Forcefield Bomb must protect a local area, not only the owner');
 
 assert.ok(source.includes("else if(item==='Forcefield Bomb'){effects.push({id:randomUUID(),type:item,x:p.x,z:p.z,level:n,owner:p.id,until:now+5000})}"),'Forcefield Bomb must create a distinct five-second area barrier');
