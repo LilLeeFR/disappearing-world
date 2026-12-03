@@ -25,6 +25,10 @@ try{
  const solo=await connect(31988,'SoloTester');clients.push(solo);
  solo.ws.send(JSON.stringify({type:'ready',data:{ready:true}}));
  await wait(()=>solo.messages.some(m=>m.type==='event'&&m.data.name==='countdown'&&m.data.solo===true),5000,server.output);
- console.log('PASS: ten simultaneous WebSocket players joined, readied, started a round, and moved; solo player also triggered a solo countdown.');
+ await wait(()=>solo.messages.some(m=>m.type==='state'&&m.data.phase==='playing'&&m.data.players.filter(p=>p.joined&&p.alive).length===1),12000,server.output);
+ const soloBefore=solo.messages.filter(m=>m.type==='state'&&m.data.phase==='playing').at(-1).data.players.find(p=>p.id===solo.messages.find(m=>m.type==='welcome').data.id);
+ solo.ws.send(JSON.stringify({type:'input',data:{x:1,z:0,yaw:0,pitch:0}}));
+ await wait(()=>{const latest=solo.messages.filter(m=>m.type==='state'&&m.data.phase==='playing').at(-1),me=latest?.data.players.find(p=>p.id===soloBefore.id);return me&&Math.abs(me.x-soloBefore.x)>.05},4000,server.output);
+ console.log('PASS: ten simultaneous WebSocket players joined, readied, started a round, and moved; solo player also started and moved in a solo round.');
 }catch(error){console.error(error);process.exitCode=1}
 finally{if(server)await stop(server,clients)}
