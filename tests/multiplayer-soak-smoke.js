@@ -29,16 +29,16 @@ try{
  await wait(()=>players[0].messages.some(m=>m.type==='state'&&m.data.phase==='playing'&&m.data.players.filter(q=>q.alive).length===10),14000);
  const angles=players.map((_,i)=>i*Math.PI*2/10);
  inputTimer=setInterval(()=>players.forEach((p,i)=>send(p,'input',{x:Math.cos(angles[i]),z:Math.sin(angles[i]),yaw:angles[i],jump:false,dash:false})),50);
- await new Promise(resolve=>setTimeout(resolve,6000));
+ await new Promise(resolve=>setTimeout(resolve,30000));
  clearInterval(inputTimer);inputTimer=null;
  for(const p of players){
   assert.equal(p.ws.readyState,WebSocket.OPEN,p.name+' must remain connected during the soak');
   const states=p.messages.filter(m=>m.type==='state');
-  assert.ok(states.length>=80,p.name+' must receive sustained authoritative state snapshots');
+  assert.ok(states.length>=400,p.name+' must receive sustained authoritative state snapshots');
   const latest=states.at(-1).data;
-  assert.equal(latest.phase,'playing','the round must remain active during the soak');
+  assert.ok(['playing','results','waiting'].includes(latest.phase),'the authoritative round lifecycle must remain valid during the soak');
   assert.equal(latest.players.filter(q=>q.joined).length,10,'all ten real WebSocket clients must remain represented');
  }
- console.log('PASS: ten real WebSocket players sustained six seconds of 20 Hz input/state traffic; public chat broadcast, 240-character limit, newline sanitization, and rate limiting also passed.');
+ console.log('PASS: ten real WebSocket players sustained thirty seconds of 20 Hz input/state traffic; public chat broadcast, 240-character limit, newline sanitization, and rate limiting also passed.');
 }catch(error){console.error(error);process.exitCode=1}
 finally{if(inputTimer)clearInterval(inputTimer);for(const p of clients)try{p.ws.close()}catch{}child.kill('SIGTERM')}
