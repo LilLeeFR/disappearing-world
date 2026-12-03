@@ -8,7 +8,7 @@
   },
   "scripts": {
     "start": "node server.js",
-    "test": "node --check server.js && node --check public/client.js && node --check public/controls.js && node tests/controls-smoke.js && node tests/protocol-validation-smoke.js && node tests/tile-timer-smoke.js && node tests/multiplayer-smoke.js && node tests/item-effects-smoke.js && node tests/floor-progression-smoke.js && node tests/render-optimization-smoke.js && node tests/arena-layout-smoke.js && node tests/spectator-smoke.js && node tests/hazard-warning-smoke.js && node tests/late-join-spectator-smoke.js"
+    "test": "node --check server.js && node --check public/client.js && node --check public/controls.js && node tests/controls-smoke.js && node tests/protocol-validation-smoke.js && node tests/tile-timer-smoke.js && node tests/multiplayer-smoke.js && node tests/item-effects-smoke.js && node tests/floor-progression-smoke.js && node tests/render-optimization-smoke.js && node tests/arena-layout-smoke.js && node tests/spectator-smoke.js && node tests/hazard-warning-smoke.js && node tests/late-join-spectator-smoke.js && node tests/environment-smoke.js"
   },
   "dependencies": {
     "express": "^4.21.2",
