@@ -10,4 +10,8 @@ assert.ok(source.includes('new THREE.OctahedronGeometry(.22+Math.random()*.22,1)
 assert.ok(source.includes('new THREE.CylinderGeometry(.16,.23,.38,8)'),'the volcanic floor must include vent structures');
 assert.ok(source.includes('new THREE.ConeGeometry(.28+Math.random()*.3,1.4+Math.random()*1.5,6)'),'the lava cavern must include hanging stalactites');
 assert.ok(source.includes('group.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}})'),'environment props must participate in lighting and shadows');
+assert.ok(source.includes('const ambientSystems=[]'),'each floor must maintain a lightweight atmospheric particle system');
+assert.ok(source.includes('new THREE.Points(geometry,material)'),'dust and ember particles must use a batched points draw call');
+assert.ok(source.includes('THREE.AdditiveBlending'),'volcanic and lava embers must use additive glow blending');
+assert.ok(source.includes('ambient.points.rotation.y+=dt*ambient.spin'),'atmospheric particles must animate smoothly over time');
 console.log('PASS: five distinct floor themes, exterior forest, per-level structural props, crystals, vents, stalactites, and shadow-enabled environment meshes.');
