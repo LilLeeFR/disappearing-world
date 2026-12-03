@@ -86,7 +86,7 @@ function addFloorDressing(level){
    if(i%3===0){const ember=new THREE.Mesh(new THREE.OctahedronGeometry(.16,1),new THREE.MeshStandardMaterial({color:0xff6a21,emissive:0xff3208,emissiveIntensity:2.4}));ember.position.set(x,.35,z);group.add(ember)}
   }
  }
- group.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+ group.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh){o.castShadow=true;o.receiveShadow=true}});
 }
 for(let level=1;level<=5;level++)addFloorDressing(level);
 
