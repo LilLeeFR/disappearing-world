@@ -2,7 +2,7 @@ import {spawn} from 'node:child_process';
 import WebSocket from 'ws';
 import {once} from 'node:events';
 
-const port=31995,child=spawn(process.execPath,['server.js'],{env:{...process.env,NODE_ENV:'test',PORT:String(port)},stdio:['ignore','pipe','pipe']});
+const port=31995,child=spawn(process.execPath,['server.js'],{env:{...process.env,NODE_ENV:'test',DW_TEST_HOOKS:'1',PORT:String(port)},stdio:['ignore','pipe','pipe']});
 let output='';child.stdout.on('data',b=>output+=b.toString());child.stderr.on('data',b=>output+=b.toString());
 const clients=[];let a,b;
 const wait=(fn,ms=6500)=>new Promise((resolve,reject)=>{const start=Date.now();const poll=()=>{const value=fn();if(value)return resolve(value);if(Date.now()-start>ms)return reject(new Error('Timed out in item-effects integration test. '+output));setTimeout(poll,40)};poll()});
