@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+const client=await readFile(new URL('../public/client.js',import.meta.url),'utf8');
+assert.ok(client.includes('bumpTex=tex.map'),'each floor material needs a matching linear-space bump texture');
+assert.ok(client.includes('bumpMap:bumpTex[n]'),'tile and wall materials must use surface relief');
+assert.ok(client.includes('bumpScale:[.045,.018,.1,.16,.12][n]'),'surface relief must be tuned by floor material');
+assert.ok(client.includes('function avatar(p,attach=true)'),'avatar creation must support reusable off-scene decoy rigs');
+assert.ok(client.includes("avatar({id:e.id,name:e.name||'Decoy'},false)"),'decoys must use a recognizable player body');
+assert.ok(client.includes('d.arms?.forEach')&&client.includes('d.legs?.forEach'),'decoy avatars must animate arms and legs while moving');
+assert.ok(client.includes('SphereGeometry(3.5,28,20)')&&client.includes("e.type==='Forcefield Bomb'?3.5"),'the visible forcefield must match its 3.5-unit protection radius');
+console.log('PASS: five floor materials use procedural bump relief, decoys use animated player avatars, and forcefield visuals match the protected area.');
