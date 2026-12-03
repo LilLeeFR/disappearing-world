@@ -5,7 +5,7 @@ import {randomUUID} from 'node:crypto';
 import {findSafeSpawn,isSafeLanding} from './lib/arena.js';
 
 const app=express(),server=http.createServer(app),wss=new WebSocketServer({server,path:'/multiplayer',maxPayload:4096,perMessageDeflate:false});
-const PORT=process.env.PORT||3000,TIMES=[150,120,90,60,30],RADII=[30,25,20,15,30];
+const PORT=process.env.PORT||3000,TIMES=[150,120,90,60,30],RADII=[30,29,28,27,30];
 const ITEM=['Explosion Bomb','Freeze Bomb','Shockwave Bomb','Smoke Bomb','Trap Bomb','Shield Bomb','Teleport Bomb','Grapple Bomb','Decoy Bomb','Repair Bomb','Gravity Bomb','Magnet Bomb','Speed Bomb','Flash Bomb','Slow Bomb','Forcefield Bomb'];
 const players=new Map(),chat=[];let participants=new Set(),round=1,phase='waiting',endsAt=0,last=Date.now(),nextPartial=Date.now()+30000,nextHazard=Date.now()+45000,partial=null,finishPendingAt=0;
 const floors=TIMES.map((seconds,i)=>({level:i+1,seconds,startedAt:0,collapseAt:0,status:'intact',rewarded:false,cells:Array.from({length:3600},(_,id)=>({id,status:'intact',warningAt:0}))})),effects=[];
