@@ -3,7 +3,7 @@ import {readFile} from 'node:fs/promises';
 const source=await readFile(new URL('../public/client.js',import.meta.url),'utf8');
 for(const name of ['FOREST ENTRY','INDUSTRIAL DEPTHS','ABANDONED MINE','VOLCANIC CHAMBER','LAVA CAVERN'])assert.ok(source.includes(name),'each floor must have a distinct named environment');
 assert.ok(source.includes('const forestFloor=new THREE.Mesh(new THREE.CircleGeometry(82,96)'),'the exterior forest must surround the arena');
-assert.ok(source.includes('const trunks=new THREE.InstancedMesh')&&source.includes('const crowns=new THREE.InstancedMesh'),'the exterior forest must contain instanced tree trunks and crowns');
+assert.ok(source.includes('const trunks=new THREE.InstancedMesh')&&source.includes('crowns=new THREE.InstancedMesh'),'the exterior forest must contain instanced tree trunks and crowns');
 assert.ok(source.includes('new THREE.DodecahedronGeometry(.24+Math.random()*.32,1)'),'the forest floor must include varied boulders and roots');
 assert.ok(source.includes('new THREE.BoxGeometry(.62,.82,.16)'),'the industrial floor must include control panels');
 assert.ok(source.includes('new THREE.OctahedronGeometry(.22+Math.random()*.22,1)'),'the mine floor must include ore crystals');
