@@ -8,6 +8,8 @@ cells[safeId].status='intact';
 const spawn=findSafeSpawn({cells,radius,random:()=>.5});
 assert.ok(spawn,'an intact tile should produce a safe destination');
 assert.equal(spawn.tileId,safeId,'spawn must select the only intact candidate');
+assert.equal(spawn.x,.9,'default safe-spawn coordinates must use the expanded 1.8m grid');
+assert.equal(spawn.z,.9,'default safe-spawn coordinates must use the expanded grid origin');
 assert.equal(cells[spawn.tileId].status,'intact','spawn must never select a collapsed tile');
 assert.ok(Math.hypot(spawn.x,spawn.z)<=radius-2,'spawn must remain inside the player-safe arena boundary');
 
