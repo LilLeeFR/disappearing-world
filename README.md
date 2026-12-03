@@ -26,7 +26,7 @@ A browser-based first-person multiplayer survival game. Players race across a hu
 
 ## Core game
 
-- Five vertically stacked arenas, each using a 60×60 grid of 1.2m destructible floor sections (3,600 possible positions and roughly 1,950 playable sections per floor).
+- Five vertically stacked arenas, each using a 60×60 grid of 1.2m destructible floor sections (3,600 possible positions and roughly 1,568–1,952 playable sections per floor, depending on arena radius).
 - Every tile has its own server-synchronized state. Player-triggered tiles use a fixed four-second crack/collapse deadline; repeated contact does not reset it.
 - Players fall through destroyed tiles and descend only onto safe, intact tiles on lower floors.
 - The fifth floor overlooks lava; falling into it eliminates the player. Simultaneous final eliminations resolve as a draw.
