@@ -68,6 +68,7 @@ if(process.env.NODE_ENV==='test'&&process.env.DW_TEST_HOOKS==='1'&&p.alive&&m.ty
  for(const q of players.values())if(q.alive)Object.assign(q,{level:1,x:0,z:index++===0?0:-4,y:0,vy:0,vx:0,vz:0,grounded:true,yaw:0,pitch:0,inventory:[],selected:0,frozenUntil:0,shieldUntil:0,forcefieldUntil:0,dashReadyAt:0,speedUntil:0,slowUntil:0,gravityUntil:0,blindUntil:0,lastItem:0});
  send(p,'test-reset',{ok:true});return;
 }
+if(process.env.NODE_ENV==='test'&&process.env.DW_TEST_HOOKS==='1'&&p.alive&&m.type==='test-set-level'){const level=Number(d.level);if(Number.isInteger(level)&&level>=1&&level<=5){p.level=level;p.x=0;p.z=0;p.y=p.vy=p.vx=p.vz=0;p.grounded=true;send(p,'test-set-level',{level})}return;}
 if(process.env.NODE_ENV==='test'&&process.env.DW_TEST_HOOKS==='1'&&p.alive&&m.type==='test-place'){
  const x=Number(d.x),z=Number(d.z),yaw=Number(d.yaw);
  if(Number.isFinite(x)&&Number.isFinite(z)&&Math.hypot(x,z)<RADII[p.level-1]-2){p.x=x;p.z=z;p.y=p.vy=0;p.grounded=true;if(Number.isFinite(yaw))p.yaw=yaw;send(p,'test-place',{x:p.x,z:p.z,yaw:p.yaw})}
