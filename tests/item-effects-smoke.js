@@ -29,7 +29,7 @@ assert.ok(source.includes('!protectedFromItems(p,n,now)'),'personal shields and 
 assert.ok(source.includes('!protectedFromItems(target,n,now)'),'personal shields and area forcefields must block hostile status effects');
 assert.ok(source.includes('p.vy=p.gravityUntil>now?11.5:8.5'),'Gravity Bomb must alter jump height as well as fall gravity');
 assert.ok(source.includes('p.inventory.splice(p.inventory.indexOf(item),1)'),'using an item must consume exactly one inventory entry');
-assert.ok(source.includes("p.inventory.push(item)"),'floor rewards must add items without replacing existing inventory');
+assert.ok(source.includes("p.inventory.push(item);if(p.selected<0)p.selected=0"),'floor rewards must add items without replacing existing inventory and select a new reward when the inventory was empty');
 assert.ok(source.includes("if(round===activeRound&&phase==='playing')explosion(n,x,z,item)"),'delayed bombs must not explode in a later round');
 assert.ok(source.includes('if(round!==activeRound||phase!==\'playing\')return;f.status=\'collapsed\''),'delayed floor collapse must not leak into a later round');
 assert.ok(source.includes("if(round===activeRound&&phase==='playing'){crack(f.level,id,4000);partial=null}"),'delayed random hazards must not leak into a later round');
