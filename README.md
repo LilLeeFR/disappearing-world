@@ -61,7 +61,7 @@ Run the complete automated suite with:
 npm test
 ~~~
 
-The suite includes JavaScript syntax checks; movement and camera easing; safe spawn/descent; remote interpolation; malformed-message validation; four-second tile timing; server-side wall clamping, dash cooldown, jumping, and falling; ten real WebSocket clients; a six-second ten-player 20 Hz input/state soak; public chat validation; all sixteen item effects; solo and multiplayer five-floor progression; draw/winner/disconnect/READY cases; late-join spectator behavior; spectator camera modes; hazard warnings; environment/material checks; inventory scrolling; audio profiles; and item/avatar visual checks.
+The suite includes JavaScript syntax checks; movement and camera easing; safe spawn/descent; remote interpolation; malformed-message validation; four-second tile timing; server-side wall clamping, dash cooldown, jumping, and falling; ten real WebSocket clients; a thirty-second ten-player 20 Hz input/state soak; public chat validation; all sixteen item effects; solo and multiplayer five-floor progression; draw/winner/disconnect/READY cases; late-join spectator behavior; spectator camera modes; hazard warnings; environment/material checks; inventory scrolling; audio profiles; and item/avatar visual checks.
 
 The ten-client soak and smoke tests are useful regression checks, not a guarantee of long-duration production capacity.
 
@@ -77,7 +77,7 @@ This project remains under active development and should not be described as ful
 
 - Manual browser playtesting of camera feel, tile collision, falling, visual effects, and all item combinations.
 - Physical iPad testing, including touch controls and an attached keyboard case.
-- Long-duration multiplayer load testing beyond the current short ten-client soak.
+- Long-duration multiplayer load testing beyond the current thirty-second ten-client soak.
 - Human art/audio review, balance tuning, and edge-case testing across real devices and browsers.
 
 A passing build or successful Render deployment is not proof that every gameplay feature has been manually verified.
