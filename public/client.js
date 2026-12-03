@@ -76,7 +76,7 @@ function addFloorDressing(level){
 for(let level=1;level<=5;level++)addFloorDressing(level);
 
 const tileDummy=new THREE.Object3D(),cameraTargetPos=new THREE.Vector3();
-const crackMarks=new Map(),crackBatches=groups.map(group=>{const positions=new Float32Array(GRID*GRID*18);for(let i=0;i<positions.length;i+=3)positions[i+1]=-1000;const geometry=new THREE.BufferGeometry(),attribute=new THREE.BufferAttribute(positions,3);geometry.setAttribute('position',attribute);geometry.setDrawRange(0,GRID*GRID*6);const mesh=new THREE.LineSegments(geometry,new THREE.LineBasicMaterial({color:0x24201c,transparent:true,opacity:.88}));group.add(mesh);return{positions,attribute}});function clearCrackMark(key){const mark=crackMarks.get(key);if(!mark)return;const batch=crackBatches[mark.level-1],offset=mark.id*18;for(let i=0;i<6;i++)batch.positions[offset+i*3+1]=-1000;batch.attribute.clearUpdateRanges();batch.attribute.addUpdateRange(offset,18);batch.attribute.needsUpdate=true;crackMarks.delete(key)}function addCrackMark(n,id){const key=n+':'+id;if(crackMarks.has(key))return;const gx=id%GRID,gz=Math.floor(id/GRID),x=ORIGIN+(gx+.5)*TILE,z=ORIGIN+(gz+.5)*TILE,batch=crackBatches[n-1],offset=id*18;let cursor=offset;for(let k=0;k<3;k++){const sx=(Math.random()-.5)*.34,sz=(Math.random()-.5)*.34,ex=sx+(Math.random()-.5)*.34,ez=sz+(Math.random()-.5)*.34;batch.positions.set([x+sx,.112,z+sz,x+ex,.112,z+ez],cursor);cursor+=6}batch.attribute.clearUpdateRanges();batch.attribute.addUpdateRange(offset,18);batch.attribute.needsUpdate=true;crackMarks.set(key,{level:n,id})}
+const crackMarks=new Map();function clearCrackMark(key){const mark=crackMarks.get(key);if(mark){groups[mark.level-1].remove(mark.object);mark.object.geometry.dispose();mark.object.material.dispose();crackMarks.delete(key)}}function addCrackMark(n,id){const key=n+':'+id;if(crackMarks.has(key))return;const gx=id%GRID,gz=Math.floor(id/GRID),x=ORIGIN+(gx+.5)*TILE,z=ORIGIN+(gz+.5)*TILE,points=[];for(let k=0;k<3;k++){const sx=(Math.random()-.5)*.34,sz=(Math.random()-.5)*.34,ex=sx+(Math.random()-.5)*.34,ez=sz+(Math.random()-.5)*.34;points.push(new THREE.Vector3(x+sx, .112,z+sz),new THREE.Vector3(x+ex,.112,z+ez))}const geometry=new THREE.BufferGeometry().setFromPoints(points),material=new THREE.LineBasicMaterial({color:0x24201c,transparent:true,opacity:.88}),object=new THREE.LineSegments(geometry,material);groups[n-1].add(object);crackMarks.set(key,{level:n,object})}
 function resetTiles(){for(const key of [...crackMarks.keys()])clearCrackMark(key);fallingTiles.length=0;for(let n=1;n<=5;n++){const set=cells[n-1];tileStates[n-1].fill(0);for(let id=0;id<GRID*GRID;id++)if(set.valid[id]){const x=ORIGIN+(id%GRID+.5)*TILE,z=ORIGIN+(Math.floor(id/GRID)+.5)*TILE;tileDummy.position.set(x,0,z);tileDummy.rotation.set(0,0,0);tileDummy.scale.setScalar(1);tileDummy.updateMatrix();set.mesh.setMatrixAt(id,tileDummy.matrix);set.mesh.setColorAt(id,tileBaseColor(id,n))}set.mesh.instanceMatrix.needsUpdate=true;if(set.mesh.instanceColor)set.mesh.instanceColor.needsUpdate=true}}
 function setTile(n,id,status){const set=cells[n-1],cache=tileStates[n-1],code=status==='collapsed'?2:status==='cracking'?1:0;if(!set||id<0||id>=GRID*GRID||!set.valid[id]||cache[id]===code)return;cache[id]=code;if(status==='cracking')addCrackMark(n,id);else clearCrackMark(n+':'+id);const gx=id%GRID,gz=Math.floor(id/GRID),x=ORIGIN+(gx+.5)*TILE,z=ORIGIN+(gz+.5)*TILE;tileDummy.position.set(x,0,z);tileDummy.rotation.set(0,0,0);tileDummy.scale.setScalar(1);tileDummy.updateMatrix();if(status==='collapsed'&&fallingTiles.length<100){fallingTiles.push({level:n,id,x,z,start:performance.now()});set.mesh.setColorAt(id,new THREE.Color(0xb05b42))}else{if(status==='collapsed')tileDummy.scale.setScalar(0);tileDummy.updateMatrix();set.mesh.setMatrixAt(id,tileDummy.matrix);set.mesh.setColorAt(id,status==='cracking'?new THREE.Color(0xb05b42):tileBaseColor(id,n))}set.mesh.instanceMatrix.needsUpdate=true;if(set.mesh.instanceColor)set.mesh.instanceColor.needsUpdate=true}
 const lavaMat=new THREE.MeshStandardMaterial({color:0xff3c08,emissive:0xff2500,emissiveIntensity:2.4});const lava=new THREE.Mesh(new THREE.CylinderGeometry(11,12,.8,96),lavaMat);lava.position.y=-37.5;scene.add(lava);
@@ -118,7 +118,7 @@ function effects(list){
  const live=new Set();
  for(const e of list){
   live.add(e.id);if(effectMeshes.has(e.id))continue;
-  const model=effectModel(e.type);model.position.set(e.x,ys[e.level-1]+(e.type==='Trap Bomb'?.1:1),e.z);scene.add(model);effectMeshes.set(e.id,model);
+  const model=effectModel(e.type);model.position.set(e.x,ys[e.level-1]+(e.type==='Trap Bomb'?.1:1),e.z);model.visible=e.type!=='Trap Bomb'||e.owner===local.id;scene.add(model);effectMeshes.set(e.id,model);
   if(e.type==='Decoy Bomb')decoyMeshes.push({id:e.id,mesh:model,x:e.x,z:e.z,level:e.level,start:performance.now()});
  }
  for(const [id,model] of effectMeshes)if(!live.has(id)){
@@ -137,6 +137,7 @@ function queueJump(){if(!local.alive)return;jumpQueued=true;jumpAnimUntil=perfor
 function queueDash(){if(!local.alive)return;dashQueued=true;dashAnimUntil=performance.now()+350}
 addEventListener('keydown',e=>{
  const key=e.key.toLowerCase();
+ if(e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement||e.target?.isContentEditable)return;
  if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(key))e.preventDefault();
  keys.add(key);
  if(e.repeat)return;
@@ -145,6 +146,7 @@ addEventListener('keydown',e=>{
  if(key==='e')use();
 });
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+addEventListener('blur',()=>{keys.clear();moveX=moveZ=0;jumpQueued=dashQueued=false;});
 $('jump').onclick=queueJump;
 $('dash').onclick=queueDash;
 $('use').onclick=use;

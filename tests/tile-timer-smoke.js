@@ -17,7 +17,13 @@ try{
  await wait(()=>messages.some(x=>x.message.type==='joined'));
  ws.send(JSON.stringify({type:'ready',data:{ready:true}}));
  await wait(()=>messages.some(x=>x.message.type==='event'&&x.message.data.name==='round-start'),13000);
- const crack=await wait(()=>messages.find(x=>x.message.type==='event'&&x.message.data.name==='cell-cracking'),5000);
+ ws.send(JSON.stringify({type:'input',data:{x:0,z:0,yaw:0,pitch:0,jump:true}}));
+ await new Promise(resolve=>setTimeout(resolve,260));
+ const playerId=messages.find(m=>m.message.type==='welcome')?.message.data.id;
+ const airborne=messages.filter(x=>x.message.type==='state').some(x=>{const p=x.message.data.players.find(p=>p.id===playerId);return p?.y>.15});
+ if(!airborne)throw new Error('Jump input did not produce an airborne player state.');
+ if(messages.some(x=>x.message.type==='event'&&x.message.data.name==='cell-cracking'))throw new Error('A tile activated while the player was airborne.');
+ const crack=await wait(()=>messages.find(x=>x.message.type==='event'&&x.message.data.name==='cell-cracking'),2500);
  const id=crack.message.data.id,level=crack.message.data.level,started=crack.receivedAt,deadline=crack.message.data.collapseAt;
  if(!deadline||Math.abs((deadline-started)-4000)>100)throw new Error('Tile collapse deadline is not four seconds after activation.');
  for(let i=0;i<10;i++){ws.send(JSON.stringify({type:'input',data:{x:0,z:0,yaw:0,pitch:0}}));await new Promise(resolve=>setTimeout(resolve,180))}
