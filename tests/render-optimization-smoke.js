@@ -6,5 +6,6 @@ assert.ok(source.includes("coarsePointer?1.25:1.7"),'coarse-pointer devices must
 assert.ok(source.includes('antialias:!coarsePointer'),'coarse-pointer devices must avoid expensive multisample antialiasing');
 assert.ok(source.includes('new Float32Array(GRID*GRID*18)'),'crack geometry must reserve six vertices per tile without per-tile geometry allocations');
 assert.ok(source.includes('batch.attribute.addUpdateRange(offset,18)'),'crack updates must upload only the affected tile range');
+assert.ok(!source.includes('batch.attribute.clearUpdateRanges()'),'multiple cracks arriving before one render must accumulate update ranges instead of dropping earlier tile fractures');
 assert.ok(!source.includes('new THREE.BufferGeometry().setFromPoints(points)'),'tile cracks must not allocate a new BufferGeometry for every damaged tile');
 console.log('PASS: per-floor batched crack geometry avoids per-tile draw-call and geometry allocation growth.');
