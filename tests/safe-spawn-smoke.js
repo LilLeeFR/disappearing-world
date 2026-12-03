@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {findSafeSpawn} from '../lib/arena.js';
+import {findSafeSpawn,isSafeLanding} from '../lib/arena.js';
 
 const radius=30,cells=Array.from({length:3600},(_,id)=>({id,status:'collapsed'}));
 const safeId=30*60+30;
@@ -18,4 +18,16 @@ cells[safeId].status='intact';
 assert.equal(findSafeSpawn({cells,radius,floorStatus:'collapsing'}),null,'a collapsing floor must not accept a new safe spawn');
 assert.equal(findSafeSpawn({cells,radius,floorStatus:'collapsed'}),null,'a collapsed floor must not accept a new safe spawn');
 assert.equal(findSafeSpawn({cells,radius:1}),null,'invalid arena radii must fail closed');
+
+const intactFloor=Array.from({length:3600},(_,id)=>({id,status:'intact'}));
+const landing={x:.5,z:.5,cells:intactFloor,radius:30};
+assert.equal(isSafeLanding(landing),true,'an intact tile inside the arena should accept a grapple landing');
+for(const status of ['cracking','collapsed','repairing']){
+  intactFloor[30*60+30].status=status;
+  assert.equal(isSafeLanding(landing),false,status+' tiles must reject grapple landings');
+}
+intactFloor[30*60+30].status='intact';
+assert.equal(isSafeLanding({...landing,floorStatus:'collapsing'}),false,'grapples must not land on a collapsing floor');
+assert.equal(isSafeLanding({...landing,x:40}),false,'grapples must not land beyond the safe arena boundary');
+assert.equal(isSafeLanding({...landing,x:-31}),false,'grapples must not land outside the tile grid');
 console.log('PASS: safe spawn selection only returns intact tiles within the arena boundary and fails closed when no safe destination exists.');
