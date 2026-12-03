@@ -26,7 +26,7 @@ A browser-based first-person multiplayer survival game. Players race across a hu
 
 ## Core game
 
-- Five vertically stacked arenas, each using a 60×60 grid of 1.2m destructible floor sections (3,600 possible positions and roughly 1,568–1,952 playable sections per floor, depending on arena radius).
+- Five vertically stacked arenas, each using a 60×60 grid of 1.8m destructible floor sections (3,600 possible positions and roughly 700–870 playable sections per floor, depending on arena radius).
 - Every tile has its own server-synchronized state. Player-triggered tiles use a fixed four-second crack/collapse deadline; repeated contact does not reset it.
 - Players fall through destroyed tiles and descend only onto safe, intact tiles on lower floors.
 - The fifth floor overlooks lava; falling into it eliminates the player. Simultaneous final eliminations resolve as a draw.
@@ -49,7 +49,7 @@ The renderer uses instanced floor tiles, batched crack geometry, procedural floo
 
 All sixteen item types are one-use and can be carried in unlimited quantities, including duplicates. Inventory is retained between floors, and the inventory panel is scrollable on touch devices without rebuilding every button on each network snapshot.
 
-The server validates item use and synchronizes effects. The automated WebSocket integration test exercises the sixteen effects, including bomb fuses, traps, repairs, safe teleport/grapple, timed status effects, duplicate consumption, and the distinction between personal Shield and area Forcefield protection.
+The server validates item use and synchronizes effects. The automated WebSocket integration test exercises the sixteen effects, including short visible bomb throws and fuses, traps, repairs, safe teleport/grapple, timed status effects, duplicate consumption, and the distinction between personal Shield and area Forcefield protection.
 
 Original synthesized sound effects cover gameplay events. Five procedural ambient profiles are provided for the forest, industrial facility, mine, volcanic chamber, and lava cavern; the AUDIO slider controls both ambience and effects.
 
@@ -61,7 +61,7 @@ Run the complete automated suite with:
 npm test
 ~~~
 
-The suite includes JavaScript syntax checks; movement and camera easing; safe spawn/descent; remote interpolation; malformed-message validation; four-second tile timing; server-side wall clamping, dash cooldown, jumping, and falling; ten real WebSocket clients; a thirty-second ten-player 20 Hz input/state soak; public chat validation; mid-round reconnect isolation; two-client tile crack/collapse/repair synchronization; all sixteen item effects, including Shockwave Bomb wall clamping; solo and multiplayer five-floor progression; draw/winner/disconnect/READY cases; late-join spectator behavior; spectator camera modes; hazard warnings; environment/material checks; inventory scrolling; audio profiles; and item/avatar visual checks.
+The suite includes JavaScript syntax checks; larger arena tiles; smoothed server movement and camera easing; safe spawn/descent; remote interpolation; malformed-message validation; four-second tile timing; server-side wall clamping, dash cooldown, jumping, and falling; ten real WebSocket clients; a thirty-second ten-player 20 Hz input/state soak; public chat validation; mid-round reconnect isolation; two-client tile crack/collapse/repair synchronization; all sixteen item effects, including Shockwave Bomb wall clamping; solo and multiplayer five-floor progression; draw/winner/disconnect/READY cases; late-join spectator behavior; spectator camera modes; hazard warnings; environment/material checks; inventory scrolling; audio profiles; and item/avatar visual checks.
 
 The ten-client soak and smoke tests are useful regression checks, not a guarantee of long-duration production capacity.
 
