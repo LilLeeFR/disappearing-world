@@ -11,4 +11,6 @@ assert.equal(serverRadii.length,5,'the game must define five arena radii');
 assert.equal(serverRadii[4],30,'the final lava cavern must use the full 60-by-60 tile-grid radius');
 assert.ok(client.includes('new THREE.CylinderGeometry(32,33,.8,96)'),'the final lava basin must extend beyond the expanded final arena');
 assert.ok(client.includes('new THREE.PointLight(0xff3d08,180,75)'),'the expanded lava basin must have a proportionate light range');
-console.log('PASS: all five server/client arena bounds match, and the final lava cavern spans the full arena radius.');
+assert.ok(client.includes('Array.from({length:5},(_,i)=>texture(i+1))'),'each floor must have its own procedural material texture');
+assert.ok(client.includes('map:tex[n]'),'floor and wall materials must use the matching level texture');
+console.log('PASS: all five server/client arena bounds match, final lava cavern spans the full arena radius, and every floor has a distinct procedural material texture.');
