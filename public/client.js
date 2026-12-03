@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 const $=id=>document.getElementById(id),floorNames=['FOREST ENTRY','INDUSTRIAL DEPTHS','ABANDONED MINE','VOLCANIC CHAMBER','LAVA CAVERN'],scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.08,180);
-scene.background=new THREE.Color(0x252d32);scene.fog=new THREE.FogExp2(0x252d32,.009);camera.rotation.order='YXZ';
+scene.background=new THREE.Color(0x252d32);scene.fog=new THREE.FogExp2(0x252d32,.009);camera.rotation.order='YXZ';scene.add(camera);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;document.body.appendChild(renderer.domElement);
 
 let audioCtx=null,sfxVolume=.65,lastFootstep=0,lastCountdown=-1;
