@@ -3,6 +3,7 @@ import {readFile} from 'node:fs/promises';
 const server=await readFile(new URL('../server.js',import.meta.url),'utf8');
 const client=await readFile(new URL('../public/client.js',import.meta.url),'utf8');
 assert.ok(server.includes('nextHazard=Date.now()+45000'),'arena hazards must be scheduled independently of tile warnings');
+assert.ok(server.includes("const opts=floors.filter(f=>f.startedAt&&f.status==='intact'&&alive(f.level).length>0)"),'random hazards must target floors that currently have living players');
 assert.ok(server.includes("type:'Steam Vent'"),'the server must create real steam vent effects');
 assert.ok(server.includes("event('hazard-warning',{level:f.level,id:c.id,activeAt})"),'players must receive a synchronized warning before a steam blast');
 assert.ok(server.includes("e.type==='Steam Vent'&&!e.triggered&&now>=e.activeAt"),'steam vents must activate at their server-authoritative warning deadline');
