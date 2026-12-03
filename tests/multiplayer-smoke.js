@@ -15,6 +15,10 @@ let server,clients=[];
 try{
  server=await startServer(31987);
  for(let i=0;i<10;i++)clients.push(await connect(31987,'LoadTest'+i));
+ const chatStarts=clients.map(c=>c.messages.length);clients[0].ws.send(JSON.stringify({type:'chat',data:{text:'hello all ten players'}}));
+ await wait(()=>clients.every((c,i)=>c.messages.slice(chatStarts[i]).some(m=>m.type==='chat'&&m.data.name==='LoadTest0'&&m.data.text==='hello all ten players')),5000,server.output);
+ clients[0].ws.send(JSON.stringify({type:'chat',data:{text:'rate limited follow-up'}}));await new Promise(resolve=>setTimeout(resolve,120));
+ if(clients.some(c=>c.messages.some(m=>m.type==='chat'&&m.data.text==='rate limited follow-up')))throw new Error('Chat rate limit did not suppress an immediate follow-up.');
  for(const c of clients)c.ws.send(JSON.stringify({type:'ready',data:{ready:true}}));
  await wait(()=>clients[0].messages.some(m=>m.type==='state'&&m.data.phase==='countdown'&&m.data.players.filter(p=>p.joined).length===10),7000,server.output);
  const countdown=clients[0].messages.filter(m=>m.type==='state'&&m.data.phase==='countdown').at(-1);
