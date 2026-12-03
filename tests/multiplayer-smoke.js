@@ -1,6 +1,10 @@
 import {spawn} from 'node:child_process';
 import WebSocket from 'ws';
 import {once} from 'node:events';
+import {readFile} from 'node:fs/promises';
+const serverSource=await readFile(new URL('../server.js',import.meta.url),'utf8');
+const itemMatch=serverSource.match(/const ITEM=\\[(.*?)\\];/s);
+if(!itemMatch||itemMatch[1].match(/'[^']+'/g)?.length!==16||!serverSource.includes('p.inventory.splice(p.inventory.indexOf(item),1)'))throw new Error('Expected sixteen one-use item types with consumption on use.');
 
 const wait=(fn,ms=14000,output=()=> '')=>new Promise((resolve,reject)=>{const start=Date.now();const poll=()=>{try{const v=fn();if(v)return resolve(v)}catch(e){return reject(e)}if(Date.now()-start>ms)return reject(new Error('Timed out. '+output()));setTimeout(poll,50)};poll()});
 async function startServer(port){const child=spawn(process.execPath,['server.js'],{env:{...process.env,PORT:String(port)},stdio:['ignore','pipe','pipe']});let output='';child.stdout.on('data',b=>output+=b.toString());child.stderr.on('data',b=>output+=b.toString());await wait(()=>output.includes('listening on'),7000,()=>output);return{child,output:()=>output}}
