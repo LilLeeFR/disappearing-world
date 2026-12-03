@@ -19,8 +19,10 @@ try{
  for(let level=1;level<=5;level++){
   await wait(()=>{const pa=player(a,aId),pb=player(a,bId);return pa?.alive&&pb?.alive&&pa.level===level&&pb.level===level&&pa.grounded&&pb.grounded});
   const pa=player(a,aId),pb=player(a,bId);
-  a.ws.send(JSON.stringify({type:'test-collapse-cell',data:{id:cellId(pa)}}));
-  b.ws.send(JSON.stringify({type:'test-collapse-cell',data:{id:cellId(pb)}}));
+  const startA=a.messages.length,startB=b.messages.length;
+  a.ws.send(JSON.stringify({type:'test-collapse-cell',data:{level,id:cellId(pa)}}));
+  b.ws.send(JSON.stringify({type:'test-collapse-cell',data:{level,id:cellId(pb)}}));
+  await wait(()=>a.messages.slice(startA).some(m=>m.type==='test-cell-collapsed')&&b.messages.slice(startB).some(m=>m.type==='test-cell-collapsed'));
   if(level<5)await wait(()=>player(a,aId)?.level===level+1&&player(a,bId)?.level===level+1);
  }
  const result=await wait(()=>a.messages.find(m=>m.type==='result'),7000);
