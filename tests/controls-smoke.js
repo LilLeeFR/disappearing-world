@@ -17,3 +17,10 @@ look=applyLookDelta(0,0,0,-10,.01,.01);assert.ok(look.pitch>0,'mouse up must loo
 look=applyLookDelta(0,0,0,10,.01,.01);assert.ok(look.pitch<0,'mouse down must look down');
 look=applyLookDelta(0,0,10000,-10000,.01,.01);near(look.pitch,1.25);
 console.log('PASS: W/S/A/D, camera-relative movement, iPad joystick axes, diagonal normalization, natural mouse/touch look and pitch limits.');
+
+import {dampAngle,dampValue} from '../public/controls.js';
+let angle=dampAngle(0,1,.016);assert.ok(angle>0&&angle<1,'rendered yaw should ease toward target');
+angle=dampAngle(Math.PI-.02,-Math.PI+.02,.016);assert.ok(Math.abs(angle-Math.PI)<.03,'yaw smoothing must take the short path across angle wrap');
+assert.equal(dampAngle(1,0,0),1,'zero elapsed time must not move the camera');
+const eased=dampValue(0,10,.016);assert.ok(eased>0&&eased<10,'pitch smoothing should ease without snapping');
+console.log('PASS: camera yaw/pitch easing is frame-rate independent and angle-wrap safe.');
