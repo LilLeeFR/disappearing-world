@@ -23,7 +23,7 @@ try{
  },45000);
  const latest=messages.filter(m=>m.type==='state').at(-1),me=latest.data.players.find(p=>p.id===id);
  if(me.level!==5)throw new Error('Expected the player to reach floor five.');
- if(me.inventory.length<4)throw new Error('Inventory did not retain the floor rewards between levels.');
+ if(me.inventory.length<5)throw new Error('The solo survivor must receive and retain one reward on each of all five floors.');
  await wait(()=>messages.some(m=>m.type==='event'&&m.data.name==='elimination'&&m.data.playerId===id&&m.data.reason==='lava'),10000);
  await wait(()=>messages.some(m=>m.type==='result'&&m.data.solo),3000);
  console.log('PASS: solo player descended through all five floors, retained accumulated floor rewards, and was eliminated by the fifth-floor lava.');
