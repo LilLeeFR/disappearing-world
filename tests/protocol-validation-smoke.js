@@ -2,8 +2,11 @@ import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import WebSocket from 'ws';
 import {once} from 'node:events';
+import {readFile} from 'node:fs/promises';
 
 const port=31991,child=spawn(process.execPath,['server.js'],{env:{...process.env,PORT:String(port)},stdio:['ignore','pipe','pipe']});
+const serverSource=await readFile(new URL('../server.js',import.meta.url),'utf8');
+assert.ok(serverSource.includes("new WebSocketServer({server,path:'/multiplayer',maxPayload:4096,perMessageDeflate:false})"),'WebSocket transport must cap message size and disable per-message compression');
 let output='';child.stdout.on('data',b=>output+=b.toString());child.stderr.on('data',b=>output+=b.toString());
 let ws;const messages=[];
 const wait=(fn,ms=14000)=>new Promise((resolve,reject)=>{const start=Date.now();const poll=()=>{const value=fn();if(value)return resolve(value);if(Date.now()-start>ms)return reject(new Error('Timed out during protocol validation. '+output));setTimeout(poll,40)};poll()});
