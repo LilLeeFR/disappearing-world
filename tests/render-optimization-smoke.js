@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 const source=await readFile(new URL('../public/client.js',import.meta.url),'utf8');
+const style=await readFile(new URL('../public/style.css',import.meta.url),'utf8');
 assert.ok(source.includes('crackBatches=groups.map'),'each arena floor must own one batched crack-line mesh');
 assert.ok(source.includes("coarsePointer?1.25:1.7"),'coarse-pointer devices must use a reduced pixel-ratio cap for mobile performance');
 assert.ok(source.includes('antialias:!coarsePointer'),'coarse-pointer devices must avoid expensive multisample antialiasing');
@@ -8,4 +9,6 @@ assert.ok(source.includes('new Float32Array(GRID*GRID*18)'),'crack geometry must
 assert.ok(source.includes('batch.attribute.addUpdateRange(offset,18)'),'crack updates must upload only the affected tile range');
 assert.ok(!source.includes('batch.attribute.clearUpdateRanges()'),'multiple cracks arriving before one render must accumulate update ranges instead of dropping earlier tile fractures');
 assert.ok(!source.includes('new THREE.BufferGeometry().setFromPoints(points)'),'tile cracks must not allocate a new BufferGeometry for every damaged tile');
+assert.ok(source.includes("signature=selected+'|'+list.join('\\u001f')")&&source.includes('const scrollTop=container.scrollTop')&&source.includes('container.scrollTop=scrollTop'),'inventory rendering must be cached and preserve scroll position for unlimited items');
+assert.ok(style.includes('max-height:min(38vh,300px);overflow-y:auto'),'the unlimited inventory list must remain scrollable on smaller screens');
 console.log('PASS: per-floor batched crack geometry avoids per-tile draw-call and geometry allocation growth.');
