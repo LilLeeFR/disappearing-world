@@ -1,0 +1,19 @@
+import assert from 'node:assert/strict';
+import {getMovementVector,applyLookDelta} from '../public/controls.js';
+const empty=new Set();
+const key=(...values)=>new Set(values);
+const near=(actual,expected)=>assert.ok(Math.abs(actual-expected)<1e-9,`expected ${expected}, got ${actual}`);
+let v=getMovementVector(key('w'),0,0,0);near(v.x,0);near(v.z,-1);
+v=getMovementVector(key('s'),0,0,0);near(v.x,0);near(v.z,1);
+v=getMovementVector(key('a'),0,0,0);near(v.x,-1);near(v.z,0);
+v=getMovementVector(key('d'),0,0,0);near(v.x,1);near(v.z,0);
+v=getMovementVector(empty,0,-1,0);near(v.z,-1); // joystick pushed up = forward
+v=getMovementVector(empty,0,1,0);near(v.z,1); // joystick pushed down = backward
+v=getMovementVector(key('w'),0,0,-Math.PI/2);near(v.x,1);near(v.z,0); // forward follows camera
+v=getMovementVector(key('d'),0,0,-Math.PI/2);near(v.x,0);near(v.z,1); // right follows camera
+v=getMovementVector(key('w','d'),0,0,0);near(Math.hypot(v.x,v.z),1); // diagonals are normalized
+let look=applyLookDelta(0,0,10,0,.01,.01);assert.ok(look.yaw<0,'mouse right must look right');
+look=applyLookDelta(0,0,0,-10,.01,.01);assert.ok(look.pitch>0,'mouse up must look up');
+look=applyLookDelta(0,0,0,10,.01,.01);assert.ok(look.pitch<0,'mouse down must look down');
+look=applyLookDelta(0,0,10000,-10000,.01,.01);near(look.pitch,1.25);
+console.log('PASS: W/S/A/D, camera-relative movement, iPad joystick axes, diagonal normalization, natural mouse/touch look and pitch limits.');
