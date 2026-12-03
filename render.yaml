@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: disappearing-world
+    runtime: node
+    plan: free
+    region: ohio
+    branch: main
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeployTrigger: commit
