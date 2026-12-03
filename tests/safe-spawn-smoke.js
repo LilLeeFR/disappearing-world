@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {findSafeSpawn,isSafeLanding} from '../lib/arena.js';
+import {findSafeSpawn,findNextSafeSpawn,isSafeLanding} from '../lib/arena.js';
 
 const radius=30,cells=Array.from({length:3600},(_,id)=>({id,status:'collapsed'}));
 const safeId=30*60+30;
@@ -18,6 +18,16 @@ cells[safeId].status='intact';
 assert.equal(findSafeSpawn({cells,radius,floorStatus:'collapsing'}),null,'a collapsing floor must not accept a new safe spawn');
 assert.equal(findSafeSpawn({cells,radius,floorStatus:'collapsed'}),null,'a collapsed floor must not accept a new safe spawn');
 assert.equal(findSafeSpawn({cells,radius:1}),null,'invalid arena radii must fail closed');
+
+const collapsedFloor={status:'collapsed',cells:Array.from({length:3600},(_,id)=>({id,status:'intact'}))};
+const emptyFloor={status:'intact',cells:Array.from({length:3600},(_,id)=>({id,status:'collapsed'}))};
+const nextFloorCells=Array.from({length:3600},(_,id)=>({id,status:'collapsed'}));
+nextFloorCells[safeId].status='intact';
+const next=findNextSafeSpawn({floors:[{status:'intact',cells},collapsedFloor,emptyFloor,{status:'intact',cells:nextFloorCells}],radii:[30,29,28,27],startLevel:1,random:()=>.5});
+assert.equal(next?.level,4,'descent must skip collapsed floors and floors with no intact landing tile');
+assert.equal(next?.tileId,safeId,'descent must land on an intact tile on the next available floor');
+assert.equal(findNextSafeSpawn({floors:[collapsedFloor,emptyFloor],radii:[30,29],startLevel:0}),null,'descent must fail safely when no later floor has a valid landing');
+
 
 const intactFloor=Array.from({length:3600},(_,id)=>({id,status:'intact'}));
 const landing={x:.5,z:.5,cells:intactFloor,radius:30};
