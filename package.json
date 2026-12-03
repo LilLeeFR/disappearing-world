@@ -8,7 +8,7 @@
   },
   "scripts": {
     "start": "node server.js",
-    "test": "node --check server.js && node --check public/client.js"
+    "test": "node --check server.js && node --check public/client.js && node tests/multiplayer-smoke.js"
   },
   "dependencies": {
     "express": "^4.21.2",
